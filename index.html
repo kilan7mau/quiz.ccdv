@@ -112,6 +112,23 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 #sync-badge{font-size:.88rem;color:var(--muted)}
 [data-theme=dark] #backup :is(input[type=password],input[type=text]){background:#233246;color:#eef3fb;border-color:#576d88}
 [data-theme=dark] #sync-status[data-state=error]{color:#ff9aab}
+#vocab-editor,#vocab-dialog{color:inherit;background:Canvas;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 6px 24px #0003}
+#vocab-editor{position:fixed;z-index:10;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));max-height:70dvh;overflow:auto}
+#vocab-editor label{display:block;margin:6px 0}
+#vocab-editor :is(input,textarea){display:block;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px}
+#vocab-editor textarea{min-height:64px;resize:vertical}
+#vocab-editor p,#vocab-dialog .note{font-size:.85rem;color:var(--muted);margin:6px 0}
+#vocab-editor [data-state=error],#vocab-status[data-state=error]{color:#b33043}
+[data-theme=dark] #vocab-editor [data-state=error],[data-theme=dark] #vocab-status[data-state=error]{color:#ff9aab}
+#vocab-dialog{width:min(740px,94vw);max-height:85dvh;overflow:auto}
+#vocab-dialog::backdrop{background:#0008}
+#vocab-dialog header{display:flex;justify-content:space-between}
+#vocab-dialog h2{margin:0}
+#vocab-list{padding-left:22px}
+#vocab-list li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#vocab-list p{white-space:pre-wrap;margin:4px 0}
+#vocab-list small{display:block;color:var(--muted)}
+.option-text,.mock-question,#question{user-select:text;-webkit-user-select:text}
 [hidden]{display:none!important}
 @media(max-width:720px){:is(#options,.mock-options){grid-template-columns:1fr}main{padding:8px}article{padding:14px}}
 </style>
@@ -150,7 +167,23 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
   <button id="go" type="button">Đến câu</button>
   <button id="star" type="button">☆ Đánh dấu</button>
   <button id="show-hints" type="button">Báo cáo câu sai và gợi ý</button>
+  <button id="show-vocab" type="button">Sổ từ vựng</button>
 </nav>
+<dialog id="vocab-dialog" aria-labelledby="vocab-title">
+  <header><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button>Đóng</button></form></header>
+  <p class="note">Bôi đen từ/cụm từ trong đề để dịch và thêm ghi chú. Sổ từ vựng được lưu trên trình duyệt, sao lưu ra tệp và đồng bộ Gist cùng tiến độ.</p>
+  <p id="vocab-status" role="status"></p><ol id="vocab-list"></ol>
+</dialog>
+<section id="vocab-editor" role="region" aria-label="Dịch và ghi chú từ vựng" hidden>
+  <div class="actions"><strong>Từ vựng Anh → Việt</strong><button id="vocab-close" type="button" aria-label="Đóng ghi chú từ vựng">Đóng</button></div>
+  <label>Từ/cụm từ <input id="vocab-term" readonly lang="en"></label>
+  <div class="actions"><button id="vocab-translate" type="button">Dịch</button><button id="vocab-add" type="button">Thêm vào ghi chú</button></div>
+  <p>Chỉ khi bấm Dịch, đoạn đã chọn được gửi tới MyMemory (không gửi câu gốc). Dịch máy có thể sai; miễn phí khoảng 5.000 ký tự/ngày. Không chọn thông tin nhạy cảm.</p>
+  <label>Nghĩa tiếng Việt / ghi chú <textarea id="vocab-meaning" maxlength="4000" placeholder="Bấm Dịch hoặc tự nhập nghĩa; có thể sửa bản dịch."></textarea></label>
+  <details><summary>Câu gốc và nguồn</summary><p id="vocab-context"></p><p id="vocab-source"></p></details>
+  <button id="vocab-save" type="button">Lưu ghi chú</button>
+  <p id="vocab-editor-status" role="status"></p>
+</section>
 <dialog id="hint-report" aria-labelledby="hint-title"><h2 id="hint-title">Báo cáo câu sai và gợi ý</h2><p id="mistake-summary"></p><form method="dialog"><button>Đóng</button></form><div id="hint-list"></div></dialog>
 <dialog id="mock-dialog" aria-labelledby="mock-title"><header><h2 id="mock-title"></h2><form method="dialog"><button>Đóng</button></form></header><details id="mock-map"><summary>Chọn câu trong đề thi</summary><div id="mock-grid"></div></details><div id="mock-body"></div></dialog>
 <p id="stats" aria-live="polite"></p>
@@ -1036,7 +1069,9 @@ function showMockResult(result) {
   for (const id of result.missed) {
     const card = active.find(c=>c.number===id), chosen = result.choices[id] || [];
     mockElement('h4','Câu '+(result.ids.indexOf(id)+1)+' · Câu '+id+' trong bộ đề',mockBody);
-    mockQuestion(card,mockBody);
+    const question = mockElement('div','',mockBody);
+    question.className = 'mock-question';
+    mockQuestion(card,question);
     mockElement('p','Bạn chọn: '+(chosen.map(i=>card.options[i]).join(' / ') || 'Bỏ trống'),mockBody);
     mockElement('p','Đáp án đúng: '+card.correct.join(' / '),mockBody);
     if (card.explanations) {
@@ -1097,6 +1132,7 @@ function readSnapshot(text) {
     throw Error('Đây không phải bản lưu tiến độ của ứng dụng này.');
   for (const [key, value] of Object.entries(snapshot.data))
     if (!key.startsWith('ccarp-') || syncKeys.includes(key) || typeof value !== 'string') throw Error('Bản lưu có mục không hợp lệ: ' + key);
+  if (snapshot.data[vocabKey] !== undefined) parseVocabulary(snapshot.data[vocabKey]);
   return snapshot;
 }
 function applySnapshot(snapshot) {
@@ -1323,6 +1359,212 @@ get('gist-disconnect').onclick = () => {
   clearTimeout(syncTimer); syncTimer = 0;
   for (const key of syncKeys) localStorage.removeItem(key);
   showSync('Đã ngắt đồng bộ GitHub.');
+};
+
+const vocabKey = 'ccarp-vocabulary-v1';
+const vocabEditor = get('vocab-editor');
+let vocabDraft = null, translationRequest = null, selectionTimer = 0;
+function parseVocabulary(text) {
+  const rows = JSON.parse(text);
+  if (!Array.isArray(rows) || rows.some(row => !row || ['id','term','meaning','context','source','createdAt','updatedAt'].some(key => typeof row[key] !== 'string') || !row.id || !row.term.trim() || !row.meaning.trim())
+      || new Set(rows.map(row => row.id)).size !== rows.length)
+    throw Error('Dữ liệu sổ từ vựng không hợp lệ. Hãy khôi phục từ bản sao lưu.');
+  return rows;
+}
+function readVocabulary() {
+  return parseVocabulary(localStorage.getItem(vocabKey) || '[]');
+}
+function vocabStatus(text, error = false, target = 'vocab-editor-status') {
+  get(target).textContent = text;
+  get(target).dataset.state = error ? 'error' : '';
+}
+function stopTranslation() {
+  if (translationRequest) translationRequest.abort();
+  translationRequest = null;
+  get('vocab-translate').disabled = false;
+}
+function closeVocabularyEditor() {
+  stopTranslation();
+  vocabEditor.hidden = true;
+  vocabDraft = null;
+}
+function openVocabularyEditor(draft) {
+  stopTranslation();
+  vocabDraft = {...draft};
+  const host = get('vocab-dialog').open ? get('vocab-dialog') : get('mock-dialog').open ? get('mock-dialog') : document.body;
+  host.append(vocabEditor);
+  get('vocab-term').value = draft.term;
+  get('vocab-meaning').value = draft.meaning || '';
+  get('vocab-context').textContent = draft.context;
+  get('vocab-source').textContent = draft.source;
+  get('vocab-save').textContent = draft.id ? 'Lưu thay đổi' : 'Lưu ghi chú';
+  get('vocab-add').textContent = draft.id ? 'Sửa ghi chú' : 'Thêm vào ghi chú';
+  vocabStatus(draft.id ? 'Từ này đã có trong sổ. Bạn có thể sửa ghi chú đã lưu.' : '');
+  vocabEditor.hidden = false;
+}
+function captureVocabularySelection() {
+  const selection = document.getSelection();
+  if (!selection || selection.isCollapsed || vocabEditor.contains(selection.anchorNode)) return;
+  const nodeElement = node => node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+  const start = nodeElement(selection.anchorNode), end = nodeElement(selection.focusNode);
+  const scope = start?.closest('#question,#options,#card-back,.mock-question,.mock-options,.mock-why');
+  if (!scope || !scope.contains(end) || start.closest('input,textarea,button')) return;
+  const term = selection.toString().trim().replace(/\s+/g,' ');
+  if (!term || !/[a-z]/i.test(term)) return;
+  try {
+    const existing = readVocabulary().find(row => row.term.toLocaleLowerCase('en') === term.toLocaleLowerCase('en'));
+    const mock = start.closest('#mock-body');
+    let card = deck[index];
+    if (mock && mockDraft) card = active.find(c => c.number === mockDraft.ids[mockDraft.index]);
+    let context = get('question').innerText;
+    let source = selector.selectedOptions[0]?.textContent + ' · Câu ' + card?.number;
+    if (mock) {
+      // Result pages contain several questions; find the nearest preceding question.
+      let sibling = scope;
+      while (sibling && sibling.parentElement !== mock) sibling = sibling.parentElement;
+      while (sibling && !sibling.matches('.mock-question')) sibling = sibling.previousElementSibling;
+      const questionBlock = sibling;
+      context = questionBlock?.innerText || scope.innerText;
+      const heading = questionBlock?.previousElementSibling;
+      if (heading?.tagName === 'H4') source = selector.selectedOptions[0]?.textContent + ' · ' + heading.textContent;
+    }
+    if (!vocabEditor.hidden && vocabDraft?.term === term) return;
+    openVocabularyEditor(existing || {term, context, source});
+  } catch (error) {
+    get('vocab-dialog').showModal();
+    vocabStatus('Chưa đọc được sổ từ vựng: ' + error.message, true, 'vocab-status');
+  }
+}
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selectionTimer);
+  selectionTimer = setTimeout(captureVocabularySelection, 180);
+});
+document.addEventListener('click', event => {
+  const selection = document.getSelection();
+  if (event.target.closest('.option') && selection && !selection.isCollapsed && selection.containsNode(event.target.closest('.option'), true))
+    event.preventDefault();
+}, true);
+document.addEventListener('pointerdown', event => {
+  if (!vocabEditor.hidden && !vocabEditor.contains(event.target) && !event.target.closest('#question,#options,#card-back,.mock-question,.mock-options,.mock-why'))
+    closeVocabularyEditor();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !vocabEditor.hidden) {
+    event.preventDefault();
+    closeVocabularyEditor();
+  }
+});
+get('mock-dialog').addEventListener('close', closeVocabularyEditor);
+get('vocab-dialog').addEventListener('close', closeVocabularyEditor);
+get('vocab-close').onclick = closeVocabularyEditor;
+get('vocab-add').onclick = () => {
+  get('vocab-meaning').focus();
+  vocabStatus('Nhập hoặc sửa nghĩa, rồi bấm Lưu ghi chú.');
+};
+get('vocab-translate').onclick = async () => {
+  if (!vocabDraft) return;
+  const term = vocabDraft.term;
+  if (new TextEncoder().encode(term).length > 500) {
+    vocabStatus('Dịch tối đa 500 byte mỗi lần. Hãy chọn từ/cụm ngắn hơn hoặc tự nhập nghĩa.', true);
+    return;
+  }
+  stopTranslation();
+  const controller = new AbortController();
+  translationRequest = controller;
+  const originalMeaning = get('vocab-meaning').value;
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  get('vocab-translate').disabled = true;
+  vocabStatus('Đang dịch qua MyMemory…');
+  try {
+    const response = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(term) + '&langpair=en%7Cvi', {
+      signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'
+    });
+    if (!response.ok) throw Error('Dịch vụ trả lỗi HTTP ' + response.status + '.');
+    const result = await response.json();
+    if (Number(result.responseStatus) !== 200 || result.quotaFinished)
+      throw Error(result.quotaFinished ? 'Đã hết hạn mức dịch miễn phí hôm nay.' : 'Dịch vụ không dịch được đoạn này.');
+    const translated = result.responseData?.translatedText;
+    if (typeof translated !== 'string' || !translated.trim()) throw Error('Dịch vụ trả về bản dịch trống.');
+    if (translationRequest !== controller) return;
+    if (get('vocab-meaning').value !== originalMeaning) {
+      vocabStatus('Bạn đã sửa ghi chú khi đang dịch; giữ nguyên nội dung của bạn. Bản dịch: ' + translated);
+    } else {
+      get('vocab-meaning').value = translated;
+      vocabStatus('Đã dịch. Kiểm tra nghĩa rồi bấm Lưu ghi chú.');
+    }
+  } catch (error) {
+    if (translationRequest === controller)
+      vocabStatus((controller.signal.aborted ? 'Dịch quá thời gian chờ.' : 'Không dịch được: ' + error.message) + ' Bạn vẫn có thể tự nhập nghĩa và lưu.', true);
+  } finally {
+    clearTimeout(timeout);
+    if (translationRequest === controller) {
+      translationRequest = null;
+      get('vocab-translate').disabled = false;
+    }
+  }
+};
+function writeVocabulary(rows) {
+  localStorage.setItem(vocabKey, JSON.stringify(rows));
+  scheduleSync();
+}
+get('vocab-save').onclick = () => {
+  if (!vocabDraft) return;
+  const meaning = get('vocab-meaning').value.trim();
+  if (!meaning) {
+    vocabStatus('Hãy nhập nghĩa hoặc bấm Dịch trước khi lưu.', true);
+    get('vocab-meaning').focus();
+    return;
+  }
+  try {
+    const rows = readVocabulary();
+    const found = rows.find(row => row.id === vocabDraft.id || row.term.toLocaleLowerCase('en') === vocabDraft.term.toLocaleLowerCase('en'));
+    const now = new Date().toISOString();
+    const entry = {...vocabDraft, id:found?.id || crypto.randomUUID(), meaning, createdAt:found?.createdAt || now, updatedAt:now};
+    if (found) rows[rows.indexOf(found)] = entry;
+    else rows.unshift(entry);
+    writeVocabulary(rows);
+    stopTranslation();
+    vocabDraft = entry;
+    get('vocab-save').textContent = 'Lưu thay đổi';
+    get('vocab-add').textContent = 'Sửa ghi chú';
+    vocabStatus('Đã lưu vào sổ từ vựng.');
+    if (get('vocab-dialog').open) renderVocabulary();
+  } catch (error) { vocabStatus('Chưa lưu được ghi chú: ' + error.message, true); }
+};
+function renderVocabulary() {
+  const list = get('vocab-list');
+  list.replaceChildren();
+  try {
+    const rows = readVocabulary();
+    vocabStatus(rows.length ? rows.length + ' từ/cụm từ đã lưu.' : 'Chưa có từ nào. Bôi đen từ trong đề để bắt đầu.', false, 'vocab-status');
+    for (const row of rows) {
+      const item = document.createElement('li');
+      const term = document.createElement('strong'); term.textContent = row.term; term.lang = 'en';
+      const meaning = document.createElement('p'); meaning.textContent = row.meaning;
+      const context = document.createElement('p'); context.textContent = row.context; context.lang = 'en';
+      const source = document.createElement('small'); source.textContent = row.source;
+      const actions = document.createElement('div'); actions.className = 'actions';
+      const edit = document.createElement('button'); edit.textContent = 'Sửa';
+      edit.onclick = () => { openVocabularyEditor(row); get('vocab-meaning').focus(); };
+      const remove = document.createElement('button'); remove.textContent = 'Xóa';
+      remove.onclick = () => {
+        if (!confirm('Xóa từ “' + row.term + '” khỏi sổ từ vựng?')) return;
+        try {
+          writeVocabulary(readVocabulary().filter(entry => entry.id !== row.id));
+          if (vocabDraft?.id === row.id) closeVocabularyEditor();
+          renderVocabulary();
+        } catch (error) { vocabStatus('Chưa xóa được: ' + error.message, true, 'vocab-status'); }
+      };
+      actions.append(edit, remove);
+      item.append(term, meaning, context, source, actions);
+      list.append(item);
+    }
+  } catch (error) { vocabStatus('Chưa đọc được sổ từ vựng: ' + error.message, true, 'vocab-status'); }
+}
+get('show-vocab').onclick = () => {
+  closeVocabularyEditor();
+  renderVocabulary();
+  get('vocab-dialog').showModal();
 };
 
 listSets();
