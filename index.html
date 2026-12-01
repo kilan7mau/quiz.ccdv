@@ -122,8 +122,11 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 [data-theme=dark] #vocab-editor [data-state=error],[data-theme=dark] #vocab-status[data-state=error]{color:#ff9aab}
 #vocab-dialog{width:min(740px,94vw);max-height:85dvh;overflow:auto}
 #vocab-dialog::backdrop{background:#0008}
-#vocab-dialog header{display:flex;justify-content:space-between}
 #vocab-dialog h2{margin:0}
+:is(#vocab-editor,#vocab-dialog).vocab-moved{position:fixed;inset:var(--vocab-y) auto auto var(--vocab-x);margin:0;transform:none}
+.vocab-drag-handle{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;background:Canvas;cursor:grab;touch-action:none;user-select:none}
+.vocab-drag-handle:active{cursor:grabbing}
+.vocab-drag-handle>:is(h2,strong)::before{content:"⋮⋮" / "";margin-right:.4em;color:var(--muted)}
 #vocab-list{padding-left:22px}
 #vocab-list li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #vocab-list p{white-space:pre-wrap;margin:4px 0}
@@ -170,12 +173,12 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
   <button id="show-vocab" type="button">Sổ từ vựng</button>
 </nav>
 <dialog id="vocab-dialog" aria-labelledby="vocab-title">
-  <header><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button>Đóng</button></form></header>
-  <p class="note">Bôi đen từ/cụm từ trong đề để dịch và thêm ghi chú. Sổ từ vựng được lưu trên trình duyệt, sao lưu ra tệp và đồng bộ Gist cùng tiến độ.</p>
+  <header class="vocab-drag-handle"><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button>Đóng</button></form></header>
+  <p class="note">Bôi đen từ/cụm từ trong đề rồi bấm chuột phải ngay trên phần đã chọn để dịch và thêm ghi chú. Kéo thanh tiêu đề để di chuyển popup. Sổ từ vựng được lưu trên trình duyệt, sao lưu ra tệp và đồng bộ Gist cùng tiến độ.</p>
   <p id="vocab-status" role="status"></p><ol id="vocab-list"></ol>
 </dialog>
 <section id="vocab-editor" role="region" aria-label="Dịch và ghi chú từ vựng" hidden>
-  <div class="actions"><strong>Từ vựng Anh → Việt</strong><button id="vocab-close" type="button" aria-label="Đóng ghi chú từ vựng">Đóng</button></div>
+  <div class="actions vocab-drag-handle"><strong>Từ vựng Anh → Việt</strong><button id="vocab-close" type="button" aria-label="Đóng ghi chú từ vựng">Đóng</button></div>
   <label>Từ/cụm từ <input id="vocab-term" readonly lang="en"></label>
   <div class="actions"><button id="vocab-translate" type="button">Dịch (MyMemory)</button><a id="vocab-google" target="_blank" rel="noopener noreferrer">Google Dịch (tab mới)</a><button id="vocab-add" type="button">Thêm vào ghi chú</button></div>
   <p>Chỉ từ/cụm từ đã chọn được gửi đến dịch vụ bạn bấm, không gửi câu gốc. Với Google Dịch, sao chép kết quả rồi quay lại bấm Dán bản dịch. MyMemory miễn phí khoảng 5.000 ký tự/ngày. Không chọn thông tin nhạy cảm.</p>
@@ -1363,7 +1366,40 @@ get('gist-disconnect').onclick = () => {
 
 const vocabKey = 'ccarp-vocabulary-v1';
 const vocabEditor = get('vocab-editor');
-let vocabDraft = null, translationRequest = null, selectionTimer = 0;
+let vocabDraft = null, translationRequest = null;
+function enableVocabularyDrag(popup) {
+  const handle = popup.querySelector('.vocab-drag-handle');
+  const viewport = document.documentElement;
+  let drag = null;
+  function move(left, top, {width, height}) {
+    popup.style.setProperty('--vocab-x', Math.max(0, Math.min(left, viewport.clientWidth - width)) + 'px');
+    popup.style.setProperty('--vocab-y', Math.max(0, Math.min(top, viewport.clientHeight - height)) + 'px');
+    popup.classList.add('vocab-moved');
+  }
+  function fitViewport() {
+    if (!popup.classList.contains('vocab-moved')) return;
+    const rect = popup.getBoundingClientRect();
+    if (rect.width && rect.height) move(rect.left, rect.top, rect);
+  }
+  handle.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag || event.target.closest('button')) return;
+    const {left, top} = popup.getBoundingClientRect();
+    drag = {id:event.pointerId, x:event.clientX - left, y:event.clientY - top};
+    handle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  handle.addEventListener('pointermove', event => {
+    if (drag?.id === event.pointerId)
+      move(event.clientX - drag.x, event.clientY - drag.y, popup.getBoundingClientRect());
+  });
+  handle.addEventListener('lostpointercapture', event => {
+    if (drag?.id === event.pointerId) drag = null;
+  });
+  window.addEventListener('resize', fitViewport);
+  new ResizeObserver(fitViewport).observe(popup);
+}
+enableVocabularyDrag(vocabEditor);
+enableVocabularyDrag(get('vocab-dialog'));
 function parseVocabulary(text) {
   const rows = JSON.parse(text);
   if (!Array.isArray(rows) || rows.some(row => !row || ['id','term','meaning','context','source','createdAt','updatedAt'].some(key => typeof row[key] !== 'string') || !row.id || !row.term.trim() || !row.meaning.trim())
@@ -1404,15 +1440,19 @@ function openVocabularyEditor(draft) {
   vocabStatus(draft.id ? 'Từ này đã có trong sổ. Bạn có thể sửa ghi chú đã lưu.' : '');
   vocabEditor.hidden = false;
 }
-function captureVocabularySelection() {
+function captureVocabularySelection(event) {
   const selection = document.getSelection();
   if (!selection || selection.isCollapsed || vocabEditor.contains(selection.anchorNode)) return;
   const nodeElement = node => node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
   const start = nodeElement(selection.anchorNode), end = nodeElement(selection.focusNode);
   const scope = start?.closest('#question,#options,#card-back,.mock-question,.mock-options,.mock-why');
-  if (!scope || !scope.contains(end) || start.closest('input,textarea,button')) return;
+  if (!scope || !scope.contains(end) || !scope.contains(event.target)
+      || start.closest('input,textarea,button') || event.target.closest('input,textarea,button')) return;
   const term = selection.toString().trim().replace(/\s+/g,' ');
   if (!term || !/[a-z]/i.test(term)) return;
+  if (event.button === 2 && !Array.from(selection.getRangeAt(0).getClientRects()).some(rect =>
+    event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom)) return;
+  event.preventDefault();
   try {
     const existing = readVocabulary().find(row => row.term.toLocaleLowerCase('en') === term.toLocaleLowerCase('en'));
     const mock = start.closest('#mock-body');
@@ -1437,17 +1477,14 @@ function captureVocabularySelection() {
     vocabStatus('Chưa đọc được sổ từ vựng: ' + error.message, true, 'vocab-status');
   }
 }
-document.addEventListener('selectionchange', () => {
-  clearTimeout(selectionTimer);
-  selectionTimer = setTimeout(captureVocabularySelection, 180);
-});
+document.addEventListener('contextmenu', captureVocabularySelection);
 document.addEventListener('click', event => {
   const selection = document.getSelection();
   if (event.target.closest('.option') && selection && !selection.isCollapsed && selection.containsNode(event.target.closest('.option'), true))
     event.preventDefault();
 }, true);
 document.addEventListener('pointerdown', event => {
-  if (!vocabEditor.hidden && !vocabEditor.contains(event.target) && !event.target.closest('#question,#options,#card-back,.mock-question,.mock-options,.mock-why'))
+  if (!event.defaultPrevented && !vocabEditor.hidden && !vocabEditor.contains(event.target) && !event.target.closest('#question,#options,#card-back,.mock-question,.mock-options,.mock-why'))
     closeVocabularyEditor();
 });
 document.addEventListener('keydown', event => {
@@ -1567,7 +1604,7 @@ function renderVocabulary() {
   list.replaceChildren();
   try {
     const rows = readVocabulary();
-    vocabStatus(rows.length ? rows.length + ' từ/cụm từ đã lưu.' : 'Chưa có từ nào. Bôi đen từ trong đề để bắt đầu.', false, 'vocab-status');
+    vocabStatus(rows.length ? rows.length + ' từ/cụm từ đã lưu.' : 'Chưa có từ nào.', false, 'vocab-status');
     for (const row of rows) {
       const item = document.createElement('li');
       const term = document.createElement('strong'); term.textContent = row.term; term.lang = 'en';
