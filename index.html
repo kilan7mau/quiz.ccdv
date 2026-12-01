@@ -177,11 +177,11 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 <section id="vocab-editor" role="region" aria-label="Dịch và ghi chú từ vựng" hidden>
   <div class="actions"><strong>Từ vựng Anh → Việt</strong><button id="vocab-close" type="button" aria-label="Đóng ghi chú từ vựng">Đóng</button></div>
   <label>Từ/cụm từ <input id="vocab-term" readonly lang="en"></label>
-  <div class="actions"><button id="vocab-translate" type="button">Dịch</button><button id="vocab-add" type="button">Thêm vào ghi chú</button></div>
-  <p>Chỉ khi bấm Dịch, đoạn đã chọn được gửi tới MyMemory (không gửi câu gốc). Dịch máy có thể sai; miễn phí khoảng 5.000 ký tự/ngày. Không chọn thông tin nhạy cảm.</p>
-  <label>Nghĩa tiếng Việt / ghi chú <textarea id="vocab-meaning" maxlength="4000" placeholder="Bấm Dịch hoặc tự nhập nghĩa; có thể sửa bản dịch."></textarea></label>
+  <div class="actions"><button id="vocab-translate" type="button">Dịch (MyMemory)</button><a id="vocab-google" target="_blank" rel="noopener noreferrer">Google Dịch (tab mới)</a><button id="vocab-add" type="button">Thêm vào ghi chú</button></div>
+  <p>Chỉ từ/cụm từ đã chọn được gửi đến dịch vụ bạn bấm, không gửi câu gốc. Với Google Dịch, sao chép kết quả rồi quay lại bấm Dán bản dịch. MyMemory miễn phí khoảng 5.000 ký tự/ngày. Không chọn thông tin nhạy cảm.</p>
+  <label>Nghĩa tiếng Việt / ghi chú <textarea id="vocab-meaning" maxlength="4000" placeholder="Dịch, dán bản dịch hoặc tự nhập nghĩa."></textarea></label>
   <details><summary>Câu gốc và nguồn</summary><p id="vocab-context"></p><p id="vocab-source"></p></details>
-  <button id="vocab-save" type="button">Lưu ghi chú</button>
+  <div class="actions"><button id="vocab-paste" type="button">Dán bản dịch</button><button id="vocab-save" type="button">Lưu ghi chú</button></div>
   <p id="vocab-editor-status" role="status"></p>
 </section>
 <dialog id="hint-report" aria-labelledby="hint-title"><h2 id="hint-title">Báo cáo câu sai và gợi ý</h2><p id="mistake-summary"></p><form method="dialog"><button>Đóng</button></form><div id="hint-list"></div></dialog>
@@ -1394,6 +1394,8 @@ function openVocabularyEditor(draft) {
   const host = get('vocab-dialog').open ? get('vocab-dialog') : get('mock-dialog').open ? get('mock-dialog') : document.body;
   host.append(vocabEditor);
   get('vocab-term').value = draft.term;
+  const googleQuery = new URLSearchParams({sl:'en', tl:'vi', text:draft.term, op:'translate'});
+  get('vocab-google').href = 'https://translate.google.com/?' + googleQuery;
   get('vocab-meaning').value = draft.meaning || '';
   get('vocab-context').textContent = draft.context;
   get('vocab-source').textContent = draft.source;
@@ -1460,6 +1462,35 @@ get('vocab-close').onclick = closeVocabularyEditor;
 get('vocab-add').onclick = () => {
   get('vocab-meaning').focus();
   vocabStatus('Nhập hoặc sửa nghĩa, rồi bấm Lưu ghi chú.');
+};
+get('vocab-paste').onclick = async () => {
+  const draft = vocabDraft;
+  const meaning = get('vocab-meaning');
+  let text;
+  try {
+    text = (await navigator.clipboard?.readText())?.trim();
+  } catch {
+    if (vocabDraft !== draft) return;
+    meaning.focus();
+    vocabStatus('Không đọc được bảng nhớ tạm. Hãy dán trực tiếp vào ô Nghĩa.', true);
+    return;
+  }
+  if (vocabDraft !== draft) return;
+  meaning.focus();
+  if (text === undefined || !text) {
+    vocabStatus(text === undefined ? 'Trình duyệt không hỗ trợ nút dán. Hãy dán trực tiếp vào ô Nghĩa.' : 'Chưa có văn bản để dán. Hãy sao chép bản dịch trước.', true);
+    return;
+  }
+  const existing = meaning.value.trimEnd();
+  const updated = existing ? existing + '\n' + text : text;
+  if (updated.length > meaning.maxLength) {
+    vocabStatus('Bản dịch và ghi chú vượt giới hạn ' + meaning.maxLength + ' ký tự. Hãy sao chép đoạn ngắn hơn.', true);
+    return;
+  }
+  stopTranslation();
+  meaning.value = updated;
+  meaning.setSelectionRange(updated.length, updated.length);
+  vocabStatus('Đã dán bản dịch. Kiểm tra nghĩa rồi bấm Lưu ghi chú.');
 };
 get('vocab-translate').onclick = async () => {
   if (!vocabDraft) return;
