@@ -13,18 +13,28 @@ try {
 :root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#192d49;background:#fff;--line:#d9e1ec;--muted:#485c77;--green:#087957}
 *{box-sizing:border-box}
 body{margin:0}
-main{max-width:1100px;height:100vh;height:100dvh;margin:auto;padding:12px clamp(12px,3vw,32px);display:flex;flex-direction:column;overflow:auto}
+main{max-width:1680px;height:100vh;height:100dvh;margin:auto;padding:16px clamp(16px,2.4vw,36px);display:flex;flex-direction:column;overflow:auto}
 header,nav,.modes,.actions,#controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
-#theme-toggle{grid-column:3;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font:24px/1 system-ui,sans-serif}
-header,nav,.modes{margin-bottom:6px}
-header{gap:8px}
-header h1{min-width:0}
-#position{text-align:right;white-space:nowrap}
-nav{justify-content:space-between;gap:8px}
-nav .nav-navigation,nav .nav-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+main>header{display:flex;align-items:center;gap:14px;min-height:54px;margin-bottom:10px;padding:0 2px 10px;border-bottom:1px solid var(--line)}
+main>header h1{flex:1;min-width:0;font-size:clamp(1.2rem,1.8vw,1.65rem);font-weight:750;letter-spacing:-.025em;line-height:1.2}
+#position{order:2;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#f3f6fa;font-size:.92rem;font-weight:650;text-align:right;white-space:nowrap}
+#theme-toggle{order:3;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;padding:8px}
+.header-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header-icon .theme-sun{display:none}
+[data-theme=dark] .header-icon .theme-moon{display:none}
+[data-theme=dark] .header-icon .theme-sun{display:initial}
+nav{justify-content:space-between;gap:12px;margin:0 0 10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#f6f8fb}
+nav .nav-navigation,nav .nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 nav .nav-actions{justify-content:flex-end;margin-left:auto}
 nav .jump-control{display:flex;align-items:center;gap:6px}
+nav .icon-button{width:42px;height:42px;display:inline-grid;flex:none;place-items:center;padding:8px;border-radius:10px}
+nav .icon-button .header-icon{width:20px;height:20px}
+nav .jump-control{padding:0 0 0 8px;border:1px solid var(--line);border-radius:10px;background:white}
+nav .jump-control input{width:64px;min-width:0;border:0;background:transparent;text-align:center}
+nav .jump-control #go{width:40px;height:40px;margin:0;border:0;border-left:1px solid var(--line);border-radius:0 9px 9px 0}
+.nav-actions .icon-button[aria-pressed=true] .header-icon{fill:currentColor}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+header,nav,.modes{margin-bottom:6px}
 h1{font-size:1.35rem;margin:0;line-height:1.2}
 button,select,input[type=number]{font:inherit;border:1px solid #b6c3d4;border-radius:8px;background:white;color:inherit;padding:4px 9px}
 select{max-width:100%}input[type=number]{width:76px}
@@ -117,6 +127,12 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 [data-theme=dark] .segments i{background:linear-gradient(to right,#4cc49c var(--filled),#394a60 var(--filled))}
 [data-theme=dark] a{color:#a8caff}
 [data-theme=dark] #save-warning{color:#ffcd85}
+[data-theme=dark] #position,[data-theme=dark] nav{background:#1b2636}
+[data-theme=dark] nav .jump-control{background:#233246}
+@media(min-width:1500px){
+  :is(#options,.mock-options){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .option{min-height:76px;padding:14px 16px}
+}
 #common-settings .study-mode[aria-pressed=true]{background:#254f9c;border-color:#254f9c;color:#fff;font-weight:700}
 #common-settings .study-mode[aria-pressed=true]::before{content:"✓" / "";margin-right:.35em}
 [data-theme=dark] #common-settings .study-mode[aria-pressed=true]{background:#adccff;border-color:#adccff;color:#102543}
@@ -162,15 +178,21 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 @media(max-width:720px){
   body{overflow-x:hidden}
   main{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  main>header{gap:8px;min-height:48px;margin-bottom:8px;padding:0 0 8px}
+  main>header h1{font-size:1.08rem;letter-spacing:-.02em}
+  #position{order:2;padding:4px 8px;font-size:.76rem}
+  #theme-toggle{order:3;width:42px;height:42px}
   article{flex:none;min-height:0;overflow:visible;padding:14px}
   :is(#options,.mock-options){grid-template-columns:1fr}
-  nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:8px;margin-bottom:8px}
   nav .nav-navigation,nav .nav-actions{display:contents}
-  nav button{width:100%;min-width:0;min-height:44px;padding:8px 6px}
-  nav #show-hints,nav #export-wrong{grid-column:1/-1}
-  nav .jump-control{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
-  nav .jump-control input{width:100%;min-width:0;min-height:44px}
-  nav .jump-control button{min-height:44px}
+  nav .icon-button{width:100%;min-width:0;min-height:44px}
+  nav #prev,nav #next{grid-column:span 4}
+  nav #star,nav #show-vocab,nav #show-hints,nav #export-wrong{grid-column:span 2}
+  nav .jump-control{grid-column:1/-1;display:flex;min-height:44px;gap:6px}
+  nav .jump-control input{width:100%;min-width:0;min-height:42px}
+  nav .jump-control #go{width:42px;height:42px}
+  nav .nav-navigation>#prev,nav .nav-navigation>#next{width:100%}
   button,select,input[type=number],input[type=password],input[type=text]{min-height:44px}
   button{padding:8px 10px}
   input[type=checkbox],input[type=radio]{width:22px;height:22px}
@@ -188,7 +210,16 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 </style>
 </head>
 <body><main>
-<header><h1>Luyện trắc nghiệm CCAR-P</h1><output id="position" aria-live="polite"></output><button type="button" id="theme-toggle" aria-label="Giao diện tối" aria-pressed="false">☾</button></header>
+<header>
+  <h1>Luyện trắc nghiệm CCAR-P</h1>
+  <output id="position" aria-live="polite"></output>
+  <button type="button" id="theme-toggle" aria-label="Chuyển sang giao diện tối" title="Chuyển giao diện" aria-pressed="false">
+    <svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <g class="theme-moon"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></g>
+      <g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+    </svg>
+  </button>
+</header>
 <details id="common-settings"><summary>Cài đặt chung</summary>
   <div class="actions">
     <label><input type="checkbox" id="instant"> Kiểm tra ngay lập tức</label>
@@ -223,16 +254,16 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 </details>
 <nav aria-label="Điều hướng">
   <div class="nav-navigation" role="group" aria-label="Điều hướng câu">
-    <button id="prev" type="button">← Câu trước</button>
-    <button id="next" type="button">Câu tiếp →</button>
-    <div class="jump-control"><label for="jump">Câu số</label><input id="jump" type="number" min="1" max="160" required>
-    <button id="go" type="button">Đến câu</button></div>
+    <button class="icon-button" id="prev" type="button" aria-label="Câu trước" title="Câu trước"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg></button>
+    <button class="icon-button" id="next" type="button" aria-label="Câu tiếp theo" title="Câu tiếp theo"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/><path d="M4 12h11"/></svg></button>
+    <div class="jump-control"><label class="visually-hidden" for="jump">Số câu muốn đến</label><span aria-hidden="true">#</span><input id="jump" type="number" min="1" max="160" required aria-label="Số câu muốn đến">
+    <button class="icon-button" id="go" type="button" aria-label="Đến câu đã nhập" title="Đến câu"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg></button></div>
   </div>
   <div class="nav-actions" role="group" aria-label="Thao tác học">
-    <button id="star" type="button">☆ Đánh dấu</button>
-    <button id="show-vocab" type="button">Sổ từ vựng</button>
-    <button id="show-hints" type="button">Báo cáo câu sai và gợi ý</button>
-    <button id="export-wrong" type="button">Xuất câu sai cho NotebookLM</button>
+    <button class="icon-button" id="star" type="button" aria-label="Đánh dấu câu" title="Đánh dấu câu" aria-pressed="false"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></button>
+    <button class="icon-button" id="show-vocab" type="button" aria-label="Mở sổ từ vựng" title="Sổ từ vựng"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 6v14m4-13h8m-8 4h8"/></svg></button>
+    <button class="icon-button" id="show-hints" type="button" aria-label="Báo cáo câu sai và gợi ý" title="Báo cáo câu sai"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="m8 8 1.5 1.5L12 7m2 2h3m-9 5 1.5 1.5L12 12m2 2h3"/></svg></button>
+    <button class="icon-button" id="export-wrong" type="button" aria-label="Xuất câu sai cho NotebookLM" title="Xuất câu sai"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 16v4h14v-4"/></svg></button>
   </div>
 </nav>
 <dialog id="vocab-dialog" aria-labelledby="vocab-title">
@@ -333,8 +364,8 @@ const sound = get('sound');
 const themeButton = get('theme-toggle');
 function displayTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  themeButton.textContent = dark ? '☀' : '☾';
-  themeButton.title = dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+  themeButton.setAttribute('aria-label', dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+  themeButton.title = dark ? 'Giao diện sáng' : 'Giao diện tối';
   themeButton.setAttribute('aria-pressed', String(dark));
 }
 displayTheme(document.documentElement.dataset.theme === 'dark');
@@ -537,7 +568,8 @@ get('progress-groups').onclick = event => {
 function updateStats() {
   const current = deck[index]?.number;
   const starred = marked.has(current);
-  get('star').textContent = starred ? '★ Bỏ đánh dấu' : '☆ Đánh dấu';
+  get('star').setAttribute('aria-label', starred ? 'Bỏ đánh dấu câu' : 'Đánh dấu câu');
+  get('star').title = starred ? 'Bỏ đánh dấu câu' : 'Đánh dấu câu';
   get('star').setAttribute('aria-pressed', String(starred));
   const cycling = mode === 'cycle';
   const first = cycling ? cycleFrom : 1;
