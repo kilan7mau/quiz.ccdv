@@ -28,11 +28,14 @@ nav .nav-navigation,nav .nav-actions{display:flex;align-items:center;gap:8px;fle
 nav .nav-actions{justify-content:flex-end;margin-left:auto}
 nav .jump-control{display:flex;align-items:center;gap:6px}
 nav .icon-button{width:42px;height:42px;display:inline-grid;flex:none;place-items:center;padding:8px;border-radius:10px}
-nav .icon-button .header-icon{width:20px;height:20px}
+nav .icon-button .header-icon{width:16px;height:16px}
 nav .jump-control{padding:0 0 0 8px;border:1px solid var(--line);border-radius:10px;background:white}
 nav .jump-control input{width:64px;min-width:0;border:0;background:transparent;text-align:center}
 nav .jump-control #go{width:40px;height:40px;margin:0;border:0;border-left:1px solid var(--line);border-radius:0 9px 9px 0}
 .nav-actions .icon-button[aria-pressed=true] .header-icon{fill:currentColor}
+.popup-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.popup-header h2{margin:0}
+.popup-close{display:inline-grid;width:36px;height:36px;flex:none;place-items:center;padding:0;border-radius:50%;font-size:24px;line-height:1}
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 header,nav,.modes{margin-bottom:6px}
 h1{font-size:1.35rem;margin:0;line-height:1.2}
@@ -176,24 +179,27 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 [hidden]{display:none!important}
 @media(max-width:720px){
   body{overflow-x:hidden}
-  main{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-  main>header{gap:6px;min-height:40px;margin-bottom:5px;padding:0 0 5px}
-  main>header h1{font-size:1rem;letter-spacing:-.02em}
-  #position{order:2;padding:3px 6px;font-size:.7rem}
-  #theme-toggle{order:3;width:36px;height:36px;padding:6px}
+  main{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  main>header{gap:6px;min-height:38px;margin-bottom:4px;padding:0 0 4px}
+  main>header h1{overflow:hidden;font-size:.95rem;letter-spacing:-.02em;text-overflow:ellipsis;white-space:nowrap}
+  #position{order:2;padding:2px 6px;font-size:.68rem}
+  #theme-toggle{order:3;width:36px;height:36px;min-height:36px;padding:6px}
   article{flex:none;min-height:0;overflow:visible;padding:14px}
   :is(#options,.mock-options){grid-template-columns:1fr}
-  nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:8px;margin-bottom:8px}
+  nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px;margin-bottom:6px;border-radius:12px}
   nav .nav-navigation,nav .nav-actions{display:contents}
-  nav .icon-button{width:100%;min-width:0;min-height:44px}
+  nav .icon-button{width:100%;min-width:0;height:40px;min-height:40px;padding:6px}
+  nav .icon-button .header-icon{width:15px;height:15px}
   nav #prev,nav #next{grid-column:span 4}
   nav #star,nav #show-vocab,nav #show-hints,nav #export-wrong{grid-column:span 2}
-  nav .jump-control{grid-column:1/-1;display:flex;min-height:44px;gap:6px}
-  nav .jump-control input{width:100%;min-width:0;min-height:42px}
-  nav .jump-control #go{width:42px;height:42px}
+  nav .jump-control{grid-column:1/-1;display:flex;min-height:38px;gap:4px}
+  nav .jump-control input{width:100%;min-width:0;min-height:36px;padding-top:4px;padding-bottom:4px}
+  nav .jump-control #go{width:38px;height:38px;min-height:38px;padding:5px}
   nav .nav-navigation>#prev,nav .nav-navigation>#next{width:100%}
+  nav .popup-close,.popup-close{width:40px;height:40px;min-height:40px}
   button,select,input[type=number],input[type=password],input[type=text]{min-height:44px}
   button{padding:8px 10px}
+  .popup-close{width:44px;height:44px}
   input[type=checkbox],input[type=radio]{width:22px;height:22px}
   #common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"]{display:grid;grid-template-columns:1fr;align-items:stretch;gap:8px}
   #common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"] label{display:grid;gap:4px}
@@ -266,12 +272,12 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
   </div>
 </nav>
 <dialog id="vocab-dialog" aria-labelledby="vocab-title">
-  <header class="vocab-drag-handle"><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button>Đóng</button></form></header>
+  <header class="vocab-drag-handle popup-header"><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button class="popup-close" aria-label="Đóng sổ từ vựng" title="Đóng"><span aria-hidden="true">×</span></button></form></header>
   <p class="note">Bôi đen từ/cụm từ trong đề rồi bấm chuột phải ngay trên phần đã chọn để dịch và thêm ghi chú. Kéo thanh tiêu đề để di chuyển popup. Sổ từ vựng được lưu trên trình duyệt, sao lưu ra tệp và đồng bộ Gist cùng tiến độ.</p>
   <p id="vocab-status" role="status"></p><ol id="vocab-list"></ol>
 </dialog>
 <section id="vocab-editor" role="region" aria-label="Dịch và ghi chú từ vựng" hidden>
-  <div class="actions vocab-drag-handle"><strong>Từ vựng Anh → Việt</strong><button id="vocab-close" type="button" aria-label="Đóng ghi chú từ vựng">Đóng</button></div>
+  <div class="actions vocab-drag-handle popup-header"><strong>Từ vựng Anh → Việt</strong><button class="popup-close" id="vocab-close" type="button" aria-label="Đóng ghi chú từ vựng" title="Đóng"><span aria-hidden="true">×</span></button></div>
   <label>Từ/cụm từ <input id="vocab-term" readonly lang="en"></label>
   <div class="actions"><button id="vocab-translate" type="button">Dịch (MyMemory)</button><a id="vocab-google" target="_blank" rel="noopener noreferrer">Google Dịch (tab mới)</a><button id="vocab-add" type="button">Thêm vào ghi chú</button></div>
   <p>Chỉ từ/cụm từ đã chọn được gửi đến dịch vụ bạn bấm, không gửi câu gốc. Với Google Dịch, sao chép kết quả rồi quay lại bấm Dán bản dịch. MyMemory miễn phí khoảng 5.000 ký tự/ngày. Không chọn thông tin nhạy cảm.</p>
@@ -280,8 +286,8 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
   <div class="actions"><button id="vocab-paste" type="button">Dán bản dịch</button><button id="vocab-save" type="button">Lưu ghi chú</button></div>
   <p id="vocab-editor-status" role="status"></p>
 </section>
-<dialog id="hint-report" aria-labelledby="hint-title"><h2 id="hint-title">Báo cáo câu sai và gợi ý</h2><p id="mistake-summary"></p><form method="dialog"><button>Đóng</button></form><div id="hint-list"></div></dialog>
-<dialog id="mock-dialog" aria-labelledby="mock-title"><header><h2 id="mock-title"></h2><form method="dialog"><button>Đóng</button></form></header><details id="mock-map"><summary>Chọn câu trong đề thi</summary><div id="mock-grid"></div></details><div id="mock-body"></div></dialog>
+<dialog id="hint-report" aria-labelledby="hint-title"><header class="popup-header"><h2 id="hint-title">Báo cáo câu sai và gợi ý</h2><form method="dialog"><button class="popup-close" aria-label="Đóng báo cáo" title="Đóng"><span aria-hidden="true">×</span></button></form></header><p id="mistake-summary"></p><div id="hint-list"></div></dialog>
+<dialog id="mock-dialog" aria-labelledby="mock-title"><header class="popup-header"><h2 id="mock-title"></h2><form method="dialog"><button class="popup-close" aria-label="Đóng cửa sổ thi thử" title="Đóng"><span aria-hidden="true">×</span></button></form></header><details id="mock-map"><summary>Chọn câu trong đề thi</summary><div id="mock-grid"></div></details><div id="mock-body"></div></dialog>
 <p id="stats" aria-live="polite"></p>
 <details id="progress-panel"><summary>Tiến độ ôn tập <span id="sync-badge"></span></summary><div id="progress-groups"></div><button id="reset-progress" type="button">Đặt lại tiến độ</button>
 <section id="backup" aria-labelledby="backup-title">
