@@ -415,7 +415,6 @@ function save() {
     }));
     localStorage.setItem('ccarp-last-set', selector.value);
     get('save-warning').textContent = '';
-    scheduleSync();
   } catch { get('save-warning').textContent = 'Trình duyệt chưa lưu được tiến độ trên thiết bị.'; }
 }
 const progressGroups = [['Đã ôn',()=>studied],['Đã đánh dấu',()=>marked],['Đúng',()=>learned],['Sai',()=>wrong]].map(([name,values]) => {
@@ -653,7 +652,7 @@ get('quiz').onsubmit = event => {
   if (mode === 'cycle') {
     advanceCycle(card.number,passed);
   }
-  record(card.number, passed); save(); updateStats();
+  record(card.number, passed); save(); updateStats(); syncAfterSubmit();
   if (!passed) editHint(card.number);
   const feedback = get('feedback');
   feedback.textContent = (passed ? '' : 'Chưa đúng. ') + 'Đáp án: ' + numbers.join(', ') + '.';
@@ -1030,7 +1029,7 @@ function finishMock() {
   const result = {ids,choices,missed,date:new Date().toISOString()};
   mockHistory.unshift(result); mockDraft = null;
   get('mock-start').textContent = 'Thi thử · 53 câu';
-  updateStats(); save(); showMockResult(result);
+  updateStats(); save(); syncAfterSubmit(); showMockResult(result);
 }
 function mockScore(result) {
   const total = result.ids.length, correct = total-result.missed.length;
@@ -1104,7 +1103,7 @@ const snapshotApp = 'ccarp-quiz';
 const syncKeys = ['ccarp-sync-token','ccarp-sync-gist','ccarp-sync-meta'];
 const [tokenKey, gistKey, metaKey] = syncKeys;
 const syncFile = 'ccarp-progress.json';
-let syncTimer = 0, syncRunning = null, syncAgain = false, lastSyncCheck = 0;
+let syncRunning = null, syncAgain = false, idleSyncTimer = 0;
 function localData() {
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
@@ -1223,7 +1222,6 @@ async function runSync(force) {
   const config = syncConfig();
   const local = localData(), localHash = dataHash(local);
   const remote = await readRemote(await github('/gists/' + config.gist));
-  lastSyncCheck = Date.now();
   if (force === 'pull') {
     if (!remote) throw Error('Gist chưa có tiến độ để tải về.');
     return useRemote(remote, dataHash(remote.data));
@@ -1252,11 +1250,9 @@ function syncNow(force) {
   const {token, gist} = syncConfig();
   if (!token || !gist || reloading) return Promise.resolve();
   if (syncRunning) { syncAgain = force || syncAgain || true; return syncRunning; }
-  clearTimeout(syncTimer); syncTimer = 0;
   showSync('Đang đồng bộ với GitHub…', 'busy');
   syncRunning = runSync(force).catch(error => {
-    showSync(error.message + (error.retry ? ' Sẽ thử lại sau 1 phút.' : ''), 'error');
-    if (error.retry) syncTimer = setTimeout(() => { syncTimer = 0; syncNow(); }, 60000);
+    showSync(error.message, 'error');
   }).finally(() => {
     syncRunning = null;
     const again = syncAgain;
@@ -1265,27 +1261,14 @@ function syncNow(force) {
   });
   return syncRunning;
 }
-function localChangedSinceSync() {
-  return dataHash(localData()) !== syncConfig().meta.hash;
+function syncAfterSubmit() {
+  syncNow();
+  clearTimeout(idleSyncTimer);
+  idleSyncTimer = setTimeout(() => {
+    idleSyncTimer = 0;
+    syncNow();
+  }, 300000);
 }
-function scheduleSync() {
-  if (syncTimer || syncRunning || reloading) return;
-  const {token, gist} = syncConfig();
-  if (!token || !gist) return;
-  syncTimer = setTimeout(() => {
-    syncTimer = 0;
-    if (localChangedSinceSync()) syncNow();
-  }, 5000);
-}
-document.addEventListener('visibilitychange', () => {
-  try {
-    if (document.visibilityState === 'hidden') { if (localChangedSinceSync()) syncNow(); }
-    else if (Date.now() - lastSyncCheck > 30000) syncNow();
-  } catch {}
-});
-setInterval(() => {
-  if (document.visibilityState === 'visible' && !syncTimer && Date.now() - lastSyncCheck > 120000) syncNow();
-}, 30000);
 get('backup-export').onclick = () => {
   save();
   let snapshot;
@@ -1322,7 +1305,6 @@ get('gist-connect').onclick = async () => {
   showSync('Đang kết nối GitHub…', 'busy');
   try {
     save();
-    clearTimeout(syncTimer); syncTimer = 0;
     localStorage.removeItem(metaKey);
     localStorage.removeItem(gistKey);
     localStorage.setItem(tokenKey, token);
@@ -1359,7 +1341,6 @@ get('gist-pull').onclick = () => {
 };
 get('gist-disconnect').onclick = () => {
   if (!confirm('Ngắt đồng bộ GitHub trên trình duyệt này? Token sẽ bị xóa khỏi trình duyệt; Gist và tiến độ trên máy vẫn giữ nguyên.')) return;
-  clearTimeout(syncTimer); syncTimer = 0;
   for (const key of syncKeys) localStorage.removeItem(key);
   showSync('Đã ngắt đồng bộ GitHub.');
 };
@@ -1573,7 +1554,6 @@ get('vocab-translate').onclick = async () => {
 };
 function writeVocabulary(rows) {
   localStorage.setItem(vocabKey, JSON.stringify(rows));
-  scheduleSync();
 }
 get('vocab-save').onclick = () => {
   if (!vocabDraft) return;
