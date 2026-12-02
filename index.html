@@ -13,12 +13,12 @@ try {
 :root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#192d49;background:#fff;--line:#d9e1ec;--muted:#485c77;--green:#087957}
 *{box-sizing:border-box}
 body{margin:0}
-main{max-width:1680px;height:100vh;height:100dvh;margin:auto;padding:16px clamp(16px,2.4vw,36px);display:flex;flex-direction:column;overflow:auto}
+main{max-width:1680px;height:100vh;height:100dvh;margin:auto;padding:10px clamp(16px,2.4vw,36px);display:flex;flex-direction:column;overflow:auto}
 header,nav,.modes,.actions,#controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-main>header{display:flex;align-items:center;gap:14px;min-height:54px;margin-bottom:10px;padding:0 2px 10px;border-bottom:1px solid var(--line)}
-main>header h1{flex:1;min-width:0;font-size:clamp(1.2rem,1.8vw,1.65rem);font-weight:750;letter-spacing:-.025em;line-height:1.2}
-#position{order:2;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#f3f6fa;font-size:.92rem;font-weight:650;text-align:right;white-space:nowrap}
-#theme-toggle{order:3;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;padding:8px}
+main>header{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:5px;padding:0 2px 5px;border-bottom:1px solid var(--line)}
+main>header h1{flex:1;min-width:0;font-size:clamp(1.1rem,1.5vw,1.4rem);font-weight:750;letter-spacing:-.025em;line-height:1.2}
+#position{order:2;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:#f3f6fa;font-size:.84rem;font-weight:650;text-align:right;white-space:nowrap}
+#theme-toggle{order:3;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;padding:7px}
 .header-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .header-icon .theme-sun{display:none}
 [data-theme=dark] .header-icon .theme-moon{display:none}
@@ -130,8 +130,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 [data-theme=dark] #position,[data-theme=dark] nav{background:#1b2636}
 [data-theme=dark] nav .jump-control{background:#233246}
 @media(min-width:1500px){
-  :is(#options,.mock-options){grid-template-columns:repeat(3,minmax(0,1fr))}
-  .option{min-height:76px;padding:14px 16px}
+  :is(#options,.mock-options){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #common-settings .study-mode[aria-pressed=true]{background:#254f9c;border-color:#254f9c;color:#fff;font-weight:700}
 #common-settings .study-mode[aria-pressed=true]::before{content:"✓" / "";margin-right:.35em}
@@ -178,10 +177,10 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 @media(max-width:720px){
   body{overflow-x:hidden}
   main{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-  main>header{gap:8px;min-height:48px;margin-bottom:8px;padding:0 0 8px}
-  main>header h1{font-size:1.08rem;letter-spacing:-.02em}
-  #position{order:2;padding:4px 8px;font-size:.76rem}
-  #theme-toggle{order:3;width:42px;height:42px}
+  main>header{gap:6px;min-height:40px;margin-bottom:5px;padding:0 0 5px}
+  main>header h1{font-size:1rem;letter-spacing:-.02em}
+  #position{order:2;padding:3px 6px;font-size:.7rem}
+  #theme-toggle{order:3;width:36px;height:36px;padding:6px}
   article{flex:none;min-height:0;overflow:visible;padding:14px}
   :is(#options,.mock-options){grid-template-columns:1fr}
   nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:8px;margin-bottom:8px}
