@@ -760,12 +760,12 @@ async function translateQuestion(card) {
 }
 function appendGroqInline(parent, text) {
   const source = String(text ?? '');
-  const syntax = /(<br\\s*\\/?>|\\*\\*[^*]+\\*\\*|__[^_]+__|~~[^~]+~~|`[^`]+`|\\*[^*]+\\*|_[^_]+_)/gi;
+  const syntax = /(<br\s*\/?>|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|`[^`]+`|\*[^*]+\*|_[^_]+_)/gi;
   let cursor = 0, match;
   while ((match = syntax.exec(source))) {
     if (match.index > cursor) parent.append(document.createTextNode(source.slice(cursor, match.index)));
     const token = match[0];
-    if (/^<br\\s*\\/?>$/i.test(token)) parent.append(document.createElement('br'));
+    if (/^<br\s*\/?>$/i.test(token)) parent.append(document.createElement('br'));
     else {
       const strong = token.startsWith('**') || token.startsWith('__');
       const strike = token.startsWith('~~');
