@@ -18,6 +18,13 @@ header,nav,.modes,.actions,#controls{display:flex;align-items:center;gap:6px;fle
 header{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
 #theme-toggle{grid-column:3;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font:24px/1 system-ui,sans-serif}
 header,nav,.modes{margin-bottom:6px}
+header{gap:8px}
+header h1{min-width:0}
+#position{text-align:right;white-space:nowrap}
+nav{justify-content:space-between;gap:8px}
+nav .nav-navigation,nav .nav-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav .nav-actions{justify-content:flex-end;margin-left:auto}
+nav .jump-control{display:flex;align-items:center;gap:6px}
 h1{font-size:1.35rem;margin:0;line-height:1.2}
 button,select,input[type=number]{font:inherit;border:1px solid #b6c3d4;border-radius:8px;background:white;color:inherit;padding:4px 9px}
 select{max-width:100%}input[type=number]{width:76px}
@@ -49,7 +56,16 @@ article{min-height:170px;flex:1;overflow:auto;background:white;border:1px solid 
 :is(#question,.mock-question) p{margin:0 0 8px;white-space:pre-line}
 #question img{display:block;max-width:100%;height:auto;margin:12px 0}
 .question-translation{color:var(--muted);font-size:.92em}
-.groq-answer{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.groq-answer{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.groq-answer>:first-child{margin-top:0}
+.groq-answer>:last-child{margin-bottom:0}
+.groq-answer h2,.groq-answer h3,.groq-answer h4{margin:12px 0 6px;font-size:1.05em}
+.groq-answer p{margin:8px 0;white-space:pre-wrap}
+.groq-answer ul,.groq-answer ol{padding-left:1.4em;margin:8px 0}
+.groq-answer li{margin:4px 0}
+.groq-answer pre{max-width:100%;overflow:auto;padding:10px;border-radius:6px;background:#eef2f7}
+.groq-answer code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+[data-theme=dark] .groq-answer pre{background:#111925}
 #groq-status[data-state=error]{color:#a3303f}
 [data-theme=dark] #groq-status[data-state=error]{color:#ff9aab}
 fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12px}
@@ -137,7 +153,32 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 #vocab-list small{display:block;color:var(--muted)}
 .option-text,.mock-question,#question{user-select:text;-webkit-user-select:text}
 [hidden]{display:none!important}
-@media(max-width:720px){:is(#options,.mock-options){grid-template-columns:1fr}main{padding:8px}article{padding:14px}}
+@media(max-width:720px){
+  body{overflow-x:hidden}
+  main{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  article{flex:none;min-height:0;overflow:visible;padding:14px}
+  :is(#options,.mock-options){grid-template-columns:1fr}
+  nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  nav .nav-navigation,nav .nav-actions{display:contents}
+  nav button{width:100%;min-width:0;min-height:44px;padding:8px 6px}
+  nav #show-hints,nav #export-wrong{grid-column:1/-1}
+  nav .jump-control{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+  nav .jump-control input{width:100%;min-width:0;min-height:44px}
+  nav .jump-control button{min-height:44px}
+  button,select,input[type=number],input[type=password],input[type=text]{min-height:44px}
+  button{padding:8px 10px}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px}
+  #common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"]{display:grid;grid-template-columns:1fr;align-items:stretch;gap:8px}
+  #common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"] label{display:grid;gap:4px}
+  #common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"] input{width:100%;min-width:0}
+  #common-settings .actions:not([aria-label]) label{min-height:44px}
+  #controls>.actions{display:grid;grid-template-columns:1fr}
+  #controls>#groq-explain{width:100%;min-height:44px;margin-top:8px}
+  #progress-groups{max-height:35dvh}
+  #hint-note{max-width:none}
+  #mock-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+  #vocab-editor{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 16px);max-height:80dvh}
+}
 </style>
 </head>
 <body><main>
@@ -175,14 +216,18 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
 </div>
 </details>
 <nav aria-label="Điều hướng">
-  <button id="prev" type="button">← Câu trước</button>
-  <button id="next" type="button">Câu tiếp →</button>
-  <label for="jump">Câu số</label><input id="jump" type="number" min="1" max="160" required>
-  <button id="go" type="button">Đến câu</button>
-  <button id="star" type="button">☆ Đánh dấu</button>
-  <button id="show-hints" type="button">Báo cáo câu sai và gợi ý</button>
-  <button id="export-wrong" type="button">Xuất câu sai cho NotebookLM</button>
-  <button id="show-vocab" type="button">Sổ từ vựng</button>
+  <div class="nav-navigation" role="group" aria-label="Điều hướng câu">
+    <button id="prev" type="button">← Câu trước</button>
+    <button id="next" type="button">Câu tiếp →</button>
+    <div class="jump-control"><label for="jump">Câu số</label><input id="jump" type="number" min="1" max="160" required>
+    <button id="go" type="button">Đến câu</button></div>
+  </div>
+  <div class="nav-actions" role="group" aria-label="Thao tác học">
+    <button id="star" type="button">☆ Đánh dấu</button>
+    <button id="show-vocab" type="button">Sổ từ vựng</button>
+    <button id="show-hints" type="button">Báo cáo câu sai và gợi ý</button>
+    <button id="export-wrong" type="button">Xuất câu sai cho NotebookLM</button>
+  </div>
 </nav>
 <dialog id="vocab-dialog" aria-labelledby="vocab-title">
   <header class="vocab-drag-handle"><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button>Đóng</button></form></header>
@@ -588,6 +633,82 @@ async function translateQuestion(card) {
     if (questionTranslationController === controller) questionTranslationController = null;
   }
 }
+function appendGroqInline(parent, text) {
+  const syntax = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*]+\*|_[^_]+_)/g;
+  let cursor = 0, match;
+  while ((match = syntax.exec(text))) {
+    parent.append(document.createTextNode(text.slice(cursor, match.index)));
+    const token = match[0];
+    const strong = token.startsWith('**') || token.startsWith('__');
+    const code = token.startsWith('`');
+    const node = document.createElement(code ? 'code' : strong ? 'strong' : 'em');
+    const delimiter = strong ? 2 : 1;
+    node.textContent = token.slice(delimiter, -delimiter);
+    parent.append(node);
+    cursor = match.index + token.length;
+  }
+  parent.append(document.createTextNode(text.slice(cursor)));
+}
+function renderGroqMarkdown(markdown, target) {
+  target.replaceChildren();
+  const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+  let paragraph = [], list = null, listType = '', codeLines = null, codeNode = null;
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const block = document.createElement('p');
+    paragraph.forEach((line, i) => {
+      if (i) block.append(document.createElement('br'));
+      appendGroqInline(block, line);
+    });
+    target.append(block);
+    paragraph = [];
+  };
+  const flushList = () => { list = null; listType = ''; };
+  for (const line of lines) {
+    if (codeLines !== null) {
+      if (/^\s*```/.test(line)) {
+        codeNode.textContent = codeLines.join('\n');
+        codeLines = null;
+        codeNode = null;
+      } else codeLines.push(line);
+      continue;
+    }
+    if (/^\s*```/.test(line)) {
+      flushParagraph(); flushList();
+      codeLines = []; codeNode = document.createElement('code');
+      const pre = document.createElement('pre'); pre.append(codeNode); target.append(pre);
+      continue;
+    }
+    if (!line.trim()) {
+      flushParagraph(); flushList();
+      continue;
+    }
+    const heading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (heading) {
+      flushParagraph(); flushList();
+      const node = document.createElement(heading[1].length < 3 ? 'h3' : 'h4');
+      appendGroqInline(node, heading[2]); target.append(node);
+      continue;
+    }
+    const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (bullet || numbered) {
+      flushParagraph();
+      const type = bullet ? 'ul' : 'ol';
+      if (!list || listType !== type) {
+        flushList();
+        list = document.createElement(type); listType = type; target.append(list);
+      }
+      const item = document.createElement('li');
+      appendGroqInline(item, (bullet || numbered)[1]); list.append(item);
+      continue;
+    }
+    flushList();
+    paragraph.push(line);
+  }
+  if (codeLines !== null) codeNode.textContent = codeLines.join('\n');
+  flushParagraph();
+}
 async function explainWithGroq(card, selected) {
   const status = get('groq-status'), output = get('groq-answer'), button = get('groq-explain');
   let apiKey, model;
@@ -655,7 +776,7 @@ async function explainWithGroq(card, selected) {
     const answer = result.choices?.[0]?.message?.content;
     if (typeof answer !== 'string' || !answer.trim()) throw Error('Groq không trả về nội dung giải thích.');
     if (groqExplainController === controller) {
-      output.textContent = answer.trim();
+      renderGroqMarkdown(answer.trim(), output);
       output.hidden = false;
       status.textContent = 'Giải thích từ Groq (' + model + ').';
       status.dataset.state = '';
