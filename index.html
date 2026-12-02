@@ -56,13 +56,19 @@ article{min-height:170px;flex:1;overflow:auto;background:white;border:1px solid 
 :is(#question,.mock-question) p{margin:0 0 8px;white-space:pre-line}
 #question img{display:block;max-width:100%;height:auto;margin:12px 0}
 .question-translation{color:var(--muted);font-size:.92em}
-.groq-answer{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.groq-answer{flex:1 0 100%;width:100%;min-width:0;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
 .groq-answer>:first-child{margin-top:0}
 .groq-answer>:last-child{margin-bottom:0}
 .groq-answer h2,.groq-answer h3,.groq-answer h4{margin:12px 0 6px;font-size:1.05em}
 .groq-answer p{margin:8px 0;white-space:pre-wrap}
 .groq-answer ul,.groq-answer ol{padding-left:1.4em;margin:8px 0}
 .groq-answer li{margin:4px 0}
+.groq-table-wrap{max-width:100%;margin:10px 0;overflow:auto}
+.groq-answer table{width:100%;min-width:680px;border-collapse:collapse;line-height:1.5}
+.groq-answer th,.groq-answer td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.groq-answer th{background:#eef2f7;font-weight:700}
+[data-theme=dark] .groq-answer th{background:#26364b}
+.groq-answer hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .groq-answer pre{max-width:100%;overflow:auto;padding:10px;border-radius:6px;background:#eef2f7}
 .groq-answer code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
 [data-theme=dark] .groq-answer pre{background:#111925}
@@ -634,11 +640,16 @@ async function translateQuestion(card) {
   }
 }
 function appendGroqInline(parent, text) {
-  const syntax = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*]+\*|_[^_]+_)/g;
+  const syntax = /(<br\s*\/?>|\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*]+\*|_[^_]+_)/gi;
   let cursor = 0, match;
   while ((match = syntax.exec(text))) {
     parent.append(document.createTextNode(text.slice(cursor, match.index)));
     const token = match[0];
+    if (/^<br\s*\/?>$/i.test(token)) {
+      parent.append(document.createElement('br'));
+      cursor = match.index + token.length;
+      continue;
+    }
     const strong = token.startsWith('**') || token.startsWith('__');
     const code = token.startsWith('`');
     const node = document.createElement(code ? 'code' : strong ? 'strong' : 'em');
@@ -648,6 +659,27 @@ function appendGroqInline(parent, text) {
     cursor = match.index + token.length;
   }
   parent.append(document.createTextNode(text.slice(cursor)));
+}
+function splitGroqTableRow(line) {
+  let text = line.trim();
+  if (text.startsWith('|')) text = text.slice(1);
+  if (text.endsWith('|') && !text.endsWith('\\|')) text = text.slice(0, -1);
+  const cells = [];
+  let cell = '', code = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '`') code = !code;
+    if (char === '|' && !code) {
+      cells.push(cell.trim().replace(/\\\|/g, '|'));
+      cell = '';
+    } else cell += char;
+  }
+  cells.push(cell.trim().replace(/\\\|/g, '|'));
+  return cells;
+}
+function isGroqTableSeparator(line) {
+  return line.includes('|') && splitGroqTableRow(line).length > 1 &&
+    splitGroqTableRow(line).every(cell => /^:?-{3,}:?$/.test(cell));
 }
 function renderGroqMarkdown(markdown, target) {
   target.replaceChildren();
@@ -664,7 +696,46 @@ function renderGroqMarkdown(markdown, target) {
     paragraph = [];
   };
   const flushList = () => { list = null; listType = ''; };
-  for (const line of lines) {
+  const renderTable = rows => {
+    const separatorIndex = rows.findIndex(isGroqTableSeparator);
+    if (separatorIndex < 0) return false;
+    flushParagraph(); flushList();
+    const table = document.createElement('table');
+    let bodyRows;
+    if (separatorIndex > 0) {
+      const headings = splitGroqTableRow(rows[separatorIndex - 1]);
+      const head = document.createElement('thead');
+      const row = document.createElement('tr');
+      headings.forEach(text => {
+        const cell = document.createElement('th');
+        appendGroqInline(cell, text);
+        row.append(cell);
+      });
+      head.append(row); table.append(head);
+      bodyRows = rows.slice(separatorIndex + 1);
+    } else {
+      bodyRows = rows.slice(1);
+    }
+    const body = document.createElement('tbody');
+    for (const line of bodyRows) {
+      if (!line.includes('|') || isGroqTableSeparator(line)) continue;
+      const row = document.createElement('tr');
+      for (const text of splitGroqTableRow(line)) {
+        const cell = document.createElement('td');
+        appendGroqInline(cell, text);
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    if (body.childElementCount) table.append(body);
+    const wrapper = document.createElement('div');
+    wrapper.className = 'groq-table-wrap';
+    wrapper.append(table);
+    target.append(wrapper);
+    return true;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     if (codeLines !== null) {
       if (/^\s*```/.test(line)) {
         codeNode.textContent = codeLines.join('\n');
@@ -679,8 +750,22 @@ function renderGroqMarkdown(markdown, target) {
       const pre = document.createElement('pre'); pre.append(codeNode); target.append(pre);
       continue;
     }
+    if (line.includes('|') && !line.trim().startsWith('```')) {
+      let end = i;
+      while (end < lines.length && lines[end].includes('|') && lines[end].trim()) end++;
+      const rows = lines.slice(i, end);
+      if (renderTable(rows)) {
+        i = end - 1;
+        continue;
+      }
+    }
     if (!line.trim()) {
       flushParagraph(); flushList();
+      continue;
+    }
+    if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      flushParagraph(); flushList();
+      target.append(document.createElement('hr'));
       continue;
     }
     const heading = line.match(/^(#{1,4})\s+(.+)$/);
