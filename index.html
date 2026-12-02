@@ -1238,16 +1238,19 @@ async function sendGroqMessage(conversationId, content, view = 'general') {
   get('groq-chat-status').textContent = 'Đang chờ Groq trả lời...';
   if (view === 'general') get('groq-chat-send').disabled = true;
   try {
-    const result = await callGroq(conversationMessages(conversation, content));
     const now = new Date().toISOString();
-    conversation.messages.push(
-      {role:'user', content, createdAt:now},
-      {role:'assistant', content:result.answer, createdAt:new Date().toISOString(), model:result.model}
-    );
-    conversation.updatedAt = new Date().toISOString();
+    conversation.messages.push({role:'user', content, createdAt:now});
+    conversation.updatedAt = now;
     if (conversation.title === 'Cuộc trò chuyện mới' && conversation.type === 'general') {
       conversation.title = content.replace(/\s+/g,' ').slice(0,64) || 'Cuộc trò chuyện mới';
     }
+    saveGroqHistory(history);
+    const result = await callGroq(conversationMessages(conversation));
+    conversation.messages.push({
+      role:'assistant', content:result.answer,
+      createdAt:new Date().toISOString(), model:result.model
+    });
+    conversation.updatedAt = new Date().toISOString();
     saveGroqHistory(history);
     get('groq-chat-status').textContent = result.truncated ? 'Groq đã trả lời nhưng có thể bị cắt ngắn.' : '';
     if (conversation.type === 'question') {
@@ -1261,10 +1264,16 @@ async function sendGroqMessage(conversationId, content, view = 'general') {
     return true;
   } catch (error) {
     get('groq-chat-status').textContent = error.message;
-    if (view === 'question') {
+    if (conversation.type === 'question') {
+      activeQuestionConversationId = conversation.id;
+      renderQuestionConversation(conversation);
       const status = get('groq-status');
       status.textContent = error.message;
       status.dataset.state = 'error';
+    }
+    if (view === 'general' || get('groq-chat-dialog').open) {
+      activeGeneralConversationId = conversation.id;
+      renderGeneralChat();
     }
     return false;
   } finally {
