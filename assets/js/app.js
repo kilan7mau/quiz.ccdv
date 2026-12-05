@@ -597,8 +597,8 @@ function finishMock() {
   const {ids,choices} = mockDraft;
   const missed = [];
   for (const id of ids) {
-    const card = active.find(c=>c.number===id), right = correctIndices(card), selected = choices[id] || [];
-    const passed = selected.length === right.length && right.every(i=>selected.includes(i));
+    const card = active.find(c=>c.number===id), selected = choices[id] || [];
+    const passed = QuizModules.mockExam.evaluateMockCard(card, selected).passed;
     if (!passed) missed.push(id);
     attempts.set(id,selected); record(id,passed,selected.length>0);
   }
