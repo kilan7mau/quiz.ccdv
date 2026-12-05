@@ -10,6 +10,12 @@
     ├── css/
     │   └── styles.css
     └── js/
+        ├── main.js                 # ES module entry point
+        ├── modules/
+        │   ├── quiz-engine.js      # Pure quiz-domain helpers
+        │   ├── mock-exam.js        # Mock-exam evaluation and scoring
+        │   ├── vocabulary.js       # Vocabulary data validation/serialization
+        │   └── sync.js             # Stable hashing for local/Gist sync
         ├── core.js
         ├── groq.js
         ├── app.js
@@ -20,18 +26,19 @@
             └── explanations.js
 ```
 
-### Phân chia trách nhiệm
+## Kiến trúc module
 
-- `index.html`: markup và thứ tự nạp tài nguyên.
-- `assets/css/styles.css`: toàn bộ style, responsive và theme.
-- `assets/js/data/questions.js`: ngân hàng câu hỏi.
-- `assets/js/data/sets.js`: dữ liệu các bộ đề.
-- `assets/js/data/explanations.js`: dữ liệu giải thích đáp án.
-- `assets/js/core.js`: DOM helpers, cấu hình và state nền tảng.
-- `assets/js/groq.js`: Groq API, lịch sử hội thoại, render Markdown và giao diện chat.
-- `assets/js/app.js`: logic quiz, bộ đề, mock exam, đồng bộ dữ liệu và từ vựng.
-- `assets/js/mobile-ui.js`: question sheet và nhãn sidebar trên mobile.
+- `main.js` là ES module entry point. Nó import các module domain trước, sau đó nạp lần lượt các script giao diện cũ để giữ thứ tự khởi tạo.
+- `modules/quiz-engine.js` không phụ thuộc DOM hoặc storage; cung cấp xáo trộn đáp án, xác định đáp án đúng và chấm lựa chọn.
+- `modules/mock-exam.js` phụ thuộc `quiz-engine.js`, chịu trách nhiệm chấm từng câu và tổng hợp kết quả thi thử.
+- `modules/vocabulary.js` kiểm tra cấu trúc dữ liệu và serialize sổ từ vựng.
+- `modules/sync.js` cung cấp hàm hash ổn định cho dữ liệu đồng bộ.
+- `core.js`, `groq.js`, `app.js`, `mobile-ui.js` và các file dữ liệu hiện vẫn là classic scripts trong giai đoạn chuyển tiếp. `window.QuizModules` là cầu nối tương thích tạm thời.
 
-### Thứ tự nạp JavaScript
+## Lộ trình tiếp theo
 
-Các file được nạp theo thứ tự ở cuối `body`: dữ liệu → core → Groq → app → mobile UI. Hiện vẫn dùng classic scripts để giữ tương thích với các biến dùng chung của ứng dụng cũ; không chuyển sang ES module một cách máy móc vì các tính năng đang chia sẻ state toàn cục. Có thể tiếp tục tách dependency thành ES modules sau khi bổ sung kiểm thử hồi quy.
+1. Tách state và storage thành module dịch vụ có API rõ ràng.
+2. Chuyển từng feature controller (mock exam, vocabulary, sync) sang ES modules, thêm kiểm thử hồi quy trước khi xóa cầu nối tương thích.
+3. Chuyển Groq và phần UI còn lại, cuối cùng loại bỏ hoàn toàn classic scripts và global bridge.
+
+Không chuyển toàn bộ ứng dụng trong một lần để giảm rủi ro thay đổi thứ tự khởi tạo, tiến độ lưu trữ hoặc dữ liệu người dùng.
