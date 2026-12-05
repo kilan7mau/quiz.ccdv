@@ -549,6 +549,182 @@ footer{padding:8px 2px}
 @media(max-width:560px){.app-shell{padding:7px;gap:8px}.app-sidebar{grid-template-columns:minmax(0,1fr) repeat(3,38px);gap:4px;padding:7px}.brand{gap:7px}.brand strong{font-size:.84rem}.brand small{font-size:.62rem}.sidebar-link{height:38px;min-height:38px;padding:5px;font-size:0}.sidebar-link>span{display:block;font-size:1rem}.app-shell>main>header h1{font-size:1.02rem}.app-shell>main>nav{padding:6px}.app-shell>main>article{padding:13px 10px}.question-sidebar{grid-template-columns:1fr}.session-card,.question-map-panel,.question-map-summary{grid-column:1;grid-row:auto}.session-card{padding:12px}.session-card h2{margin-top:9px}.session-progress-track{margin-top:10px}.question-map-panel{padding:12px}.question-map-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:155px}.question-map-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px}.question-map-summary>div{grid-template-columns:20px minmax(0,1fr);gap:4px;font-size:.65rem}.question-map-summary strong{grid-column:2}.app-shell>main>footer{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.question-map-grid button,.sidebar-link{transition:none}}
 
+
+/* ===== UI v3: thanh công cụ gọn, cột co giãn, bảng câu hỏi dạng sheet ===== */
+.app-shell{--rail:208px;--side:280px;--sheet:#eef2f8;grid-template-columns:var(--rail) minmax(0,1fr) var(--side);gap:20px;max-width:1800px;padding:18px 22px;align-items:start}
+[data-theme=dark] .app-shell{--sheet:#0f1826}
+.app-shell>main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start;min-height:calc(100dvh - 36px)}
+.app-shell>main>*{grid-column:1/-1;order:5;margin-block:0}
+.app-shell>main>header{order:1;min-height:48px;padding:4px 2px 10px}
+.app-shell>main>nav{order:2}
+.app-shell>main>#common-settings{order:3}
+.app-shell>main>#progress-panel{order:4}
+.app-shell>main>#save-warning{order:6}
+.app-shell>main>#learn-progress{order:7}
+.app-shell>main>article{order:8}
+.app-shell>main>footer{order:9}
+
+/* Thanh điều hướng câu: dính trên cùng khi cuộn, có nền riêng cho cả sáng/tối */
+.app-shell>main>nav{position:sticky;top:10px;z-index:30;padding:6px 8px;gap:8px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 97%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(20,40,70,.08)}
+[data-theme=dark] .app-shell>main>nav{background:color-mix(in srgb,#1b293b 97%,transparent);border-color:#34455d;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.app-shell>main>nav .icon-button{width:40px;height:40px}
+.app-shell>main>nav .jump-control{background:var(--surface)}
+.app-shell>main>nav .jump-control #go{height:38px}
+
+/* Hai mục thu gọn nằm cùng một hàng; mở ra thì chiếm cả hàng và tự cuộn bên trong */
+.app-shell>main>:is(#common-settings,#progress-panel){grid-column:auto;align-self:start;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
+.app-shell>main>:is(#common-settings,#progress-panel)>summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:0;font-weight:650;color:var(--muted);cursor:pointer}
+.app-shell>main>:is(#common-settings,#progress-panel)[open]{grid-column:1/-1;max-height:min(62dvh,560px);overflow:auto;padding-bottom:12px}
+.app-shell>main:has(:is(#common-settings,#progress-panel)[open])>:is(#common-settings,#progress-panel){grid-column:1/-1}
+.app-shell>main>#common-settings[open]{padding:0 12px 12px}
+#common-settings .actions:not([aria-label="Cấu hình giải thích bằng Groq"]){display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;padding:6px 0}
+#common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"]{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px;align-items:end;padding:6px 0}
+#common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"] label{display:grid;gap:4px}
+#common-settings .actions[aria-label="Cấu hình giải thích bằng Groq"] input{width:100%;min-width:0}
+#common-settings .modes{margin:8px 0 0}
+#progress-groups{max-height:none}
+#sync-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px;align-items:end}
+#sync-setup label{display:grid;gap:4px;margin:0}
+#backup :is(input[type=password],input[type=text]){width:100%;min-width:0}
+.app-shell>main>#stats{margin:0;padding:0 2px;font-size:.84rem}
+.app-shell>main>#learn-progress{margin:0}
+.app-shell>main>article{padding:clamp(14px,1.8vw,26px);min-height:0}
+.app-shell>main>article #question{margin:10px auto 18px}
+.app-shell>main>article :is(#options,.mock-options){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));max-width:1100px;margin-inline:auto}
+
+/* Cột phải: bản đồ câu tự cuộn, thẻ tiến độ và thống kê luôn hiển thị */
+.question-sidebar{overflow:hidden}
+.question-sidebar>section{flex:none}
+.question-sidebar>.question-map-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.question-sidebar .question-map-grid{flex:1 1 auto;min-height:0;max-height:none;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.question-map-grid button{min-height:36px}
+.sheet-close,.map-fab,.sheet-scrim{display:none}
+
+/* Laptop nhỏ và máy tính bảng ngang: thanh bên thu thành cột biểu tượng, bản đồ câu thành sheet */
+@media(max-width:1179px){
+  .app-shell{--rail:76px;grid-template-columns:var(--rail) minmax(0,1fr);gap:16px;padding:14px 16px}
+  .app-sidebar{padding:12px 8px;align-items:center}
+  .app-sidebar .brand{padding:4px 0 14px}
+  .app-sidebar .brand>span:last-child,.sidebar-label,.sidebar-note>span:last-child{display:none}
+  .app-sidebar .sidebar-link{width:48px;min-height:48px;padding:0;justify-content:center;font-size:0}
+  .app-sidebar .sidebar-link>span{display:block;width:auto;font-size:1.2rem}
+  .sidebar-note{justify-content:center}
+  .question-sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:70;width:min(560px,100%);max-height:min(80dvh,680px);margin-inline:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--sheet);box-shadow:0 -12px 40px rgba(10,20,40,.4);display:flex;visibility:hidden;transform:translateY(104%);transition:transform .22s ease,visibility 0s linear .22s}
+  .question-sidebar.is-open{visibility:visible;transform:none;transition:transform .22s ease}
+  .question-sidebar::before{content:"";display:block;flex:none;width:40px;height:4px;margin:0 auto 6px;border-radius:4px;background:#8aa0bd88}
+  .question-sidebar .question-map-grid{max-height:44dvh;flex:none}
+  .question-sidebar .question-map-panel{flex:none}
+  .sheet-close{display:grid;place-items:center;position:absolute;top:8px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+  .map-fab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:16px;z-index:50;height:46px;padding:0 16px;border:0;border-radius:999px;background:#315fa7;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(20,40,90,.4)}
+  .map-fab[aria-expanded=true]{display:none}
+  .sheet-scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(8,14,26,.55)}
+}
+@media(max-width:1179px) and (prefers-reduced-motion:reduce){.question-sidebar,.question-sidebar.is-open{transition:none}}
+
+/* Điện thoại và máy tính bảng dọc: thanh bên thành thanh tab dưới cùng */
+@media(max-width:899px){
+  .app-shell{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 12px calc(92px + env(safe-area-inset-bottom))}
+  .app-sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;height:auto;flex-direction:row;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(10,20,40,.3)}
+  .app-sidebar :is(.brand,.sidebar-label,.sidebar-spacer,.sidebar-note){display:none}
+  .app-sidebar .sidebar-link{flex:1 1 0;width:auto;min-width:0;min-height:54px;flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;font-size:.68rem;line-height:1.15;text-align:center}
+  .app-sidebar .sidebar-link>span{font-size:1.15rem}
+  .map-fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .app-shell>main{min-height:0}
+}
+
+/* Điện thoại: thanh công cụ gọn trong hai hàng, không dính */
+@media(max-width:720px){
+  .app-shell>main>header h1{font-size:1.02rem}
+  .app-shell>main>nav{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:6px;box-shadow:none}
+  .app-shell>main>nav .nav-navigation{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:6px;width:100%}
+  .app-shell>main>nav .nav-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%;margin:0}
+  .app-shell>main>nav :is(#prev,#next,#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){grid-column:auto;width:100%;height:42px;min-height:42px}
+  .app-shell>main>nav .jump-control{grid-column:auto;min-width:0;width:100%;min-height:42px}
+  .app-shell>main>nav .jump-control input{width:100%;min-height:40px}
+  .app-shell>main>nav .jump-control #go{width:42px;height:40px;min-height:40px}
+  .app-shell>main>:is(#common-settings,#progress-panel)[open]{max-height:min(70dvh,560px)}
+  .app-shell>main>article{padding:12px 10px}
+  .app-shell>main>article #question{margin:8px 0 12px}
+  .app-shell>main>article :is(#options,.mock-options){grid-template-columns:1fr}
+  .sheet-close{top:6px}
+}
+@media(max-width:380px){
+  .app-shell{padding-inline:8px}
+  .app-sidebar .sidebar-link{font-size:.62rem}
+}
+
+/* v3 fixes */
+.app-shell>main>:is(#common-settings,#progress-panel)>summary{list-style:none}
+.app-shell>main>:is(#common-settings,#progress-panel)>summary::-webkit-details-marker{display:none}
+.app-shell>main>:is(#common-settings,#progress-panel)>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.app-shell>main>:is(#common-settings,#progress-panel)[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.app-shell>main>nav .jump-control input{background:transparent;border:0;box-shadow:none}
+@media(max-width:899px){
+  .app-shell>.app-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .map-fab{height:42px;padding:0 14px;font-size:.9rem}
+}
+
+/* v3 fixes 2 */
+[data-theme=dark] .app-shell :is(input[type=password],input[type=text],input[type=number],input[type=search],select,textarea){background:#233246;color:#eef3fb;border-color:#576d88}
+[data-theme=dark] .app-shell input::placeholder{color:#8fa3bd}
+.question-map-grid{gap:6px}
+@media(max-width:1179px){
+  .question-sidebar{overflow:auto;padding-top:54px;overscroll-behavior:contain}
+  .question-sidebar::before{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0}
+  .question-sidebar>*{flex:none}
+  .sheet-close{top:6px;right:10px}
+}
+
+/* ===== v3.1: thanh nút điều hướng gọn, rõ trạng thái, có nhãn khi đủ chỗ ===== */
+.app-shell>main>nav{container:toolbar/inline-size;gap:10px;min-height:54px;padding:7px 8px}
+.app-shell>main>nav .icon-button{--btn-bd:var(--line);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--btn-bd);border-radius:11px;background:var(--surface);color:var(--muted);transition:background .15s,border-color .15s,color .15s,transform .1s}
+.app-shell>main>nav .icon-button .header-icon{width:18px;height:18px}
+.app-shell>main>nav .icon-button:enabled:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);transform:none}
+.app-shell>main>nav .icon-button:enabled:active{transform:scale(.95)}
+.app-shell>main>nav .icon-button:disabled{opacity:.4;cursor:not-allowed}
+[data-theme=dark] .app-shell>main>nav{--btn-bd:#40536e}
+[data-theme=dark] .app-shell>main>nav .icon-button{--btn-bd:#40536e;background:#233246;color:#c9d6e8}
+[data-theme=dark] .app-shell>main>nav .icon-button:enabled:hover{background:#30496b;border-color:#6688b6;color:#e4efff}
+
+/* Nút "Câu tiếp" là hành động chính */
+.app-shell>main>nav #next{background:#315fa7;border-color:#315fa7;color:#fff}
+.app-shell>main>nav #next:enabled:hover{background:#274f8e;border-color:#274f8e;color:#fff}
+[data-theme=dark] .app-shell>main>nav #next{background:#4a78bf;border-color:#4a78bf;color:#fff}
+[data-theme=dark] .app-shell>main>nav #next:enabled:hover{background:#5a88cf;border-color:#5a88cf;color:#fff}
+
+/* Đánh dấu: màu hổ phách khi đang bật */
+.app-shell>main>nav #star[aria-pressed=true]{background:#fff3d6;border-color:#e2b24d;color:#a86f00}
+[data-theme=dark] .app-shell>main>nav #star[aria-pressed=true]{background:#4a3d1c;border-color:#c9a24b;color:#f5cf75}
+
+/* Ô nhảy tới câu: một khối liền, không còn viền nội bộ */
+.app-shell>main>nav .jump-control{display:flex;align-items:stretch;gap:0;height:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--surface);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.app-shell>main>nav .jump-control>span{display:grid;place-items:center;padding:0 2px 0 12px;color:var(--muted);font-weight:700}
+.app-shell>main>nav .jump-control input#jump{width:56px;height:auto;min-height:0;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font-weight:650;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.app-shell>main>nav .jump-control input#jump::-webkit-outer-spin-button,.app-shell>main>nav .jump-control input#jump::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.app-shell>main>nav .jump-control input#jump:focus-visible{outline:0}
+.app-shell>main>nav .jump-control #go{width:40px;height:auto;min-height:0;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
+.app-shell>main>nav .jump-control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+[data-theme=dark] .app-shell>main>nav .jump-control{background:#233246;border-color:#40536e}
+[data-theme=dark] .app-shell>main>nav .jump-control #go{border-left-color:#40536e;background:transparent}
+[data-theme=dark] .app-shell>main>nav .jump-control #go:enabled:hover{background:#30496b}
+
+/* Nhãn chữ cho nhóm thao tác: hiện khi thanh đủ rộng, hoặc dưới biểu tượng trên điện thoại */
+.app-shell>main>nav .nav-actions .icon-button::after{content:attr(data-label);display:none;font-size:.82rem;font-weight:650;line-height:1;white-space:nowrap}
+@container toolbar (min-width:820px){
+  .app-shell>main>nav .nav-actions .icon-button{width:auto;padding:0 13px}
+  .app-shell>main>nav .nav-actions .icon-button::after{display:inline}
+}
+@media(max-width:720px){
+  .app-shell>main>nav{gap:8px;padding:8px}
+  .app-shell>main>nav .nav-navigation{grid-template-columns:48px 48px minmax(0,1fr);gap:8px}
+  .app-shell>main>nav .nav-navigation :is(#prev,#next){height:46px;min-height:46px;border-radius:12px}
+  .app-shell>main>nav .jump-control{height:46px;min-height:46px;border-radius:12px}
+  .app-shell>main>nav .jump-control input#jump{flex:1;width:100%;font-size:1.05rem}
+  .app-shell>main>nav .jump-control #go{width:48px}
+  .app-shell>main>nav .nav-actions{gap:8px}
+  .app-shell>main>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){flex-direction:column;gap:3px;height:52px;min-height:52px;border-radius:12px}
+  .app-shell>main>nav .nav-actions .icon-button::after{content:attr(data-short);display:block;font-size:.66rem;font-weight:600}
+}
 </style>
 </head>
 <body>
@@ -700,7 +876,8 @@ footer{padding:8px 2px}
 </article>
 <footer><a href="https://practice-cert.maithienan.com/practice/CCAR-P/session?mode=learn">Nguồn Practice Cert</a></footer>
 </main>
-<aside class="question-sidebar" aria-label="Điều hướng câu hỏi">
+<aside class="question-sidebar" id="question-sidebar" aria-label="Điều hướng câu hỏi">
+  <button type="button" class="sheet-close" aria-label="Đóng danh sách câu" title="Đóng">×</button>
   <section class="session-card">
     <div class="session-card-top"><span>LEARNING SESSION</span><span class="session-live">● ACTIVE</span></div>
     <h2 id="session-title">Đang học</h2>
@@ -715,6 +892,8 @@ footer{padding:8px 2px}
   </section>
   <section class="question-map-summary"><div><span class="summary-icon done">✓</span><span>Đã trả lời đúng</span><strong id="map-correct-count">0</strong></div><div><span class="summary-icon review">↻</span><span>Cần ôn lại</span><strong id="map-wrong-count">0</strong></div><div><span class="summary-icon marked">☆</span><span>Đã đánh dấu</span><strong id="map-marked-count">0</strong></div></section>
 </aside>
+<button type="button" id="map-fab" class="map-fab" aria-controls="question-sidebar" aria-expanded="false"><span aria-hidden="true">▦</span><span id="map-fab-label">Danh sách câu</span></button>
+<div id="sheet-scrim" class="sheet-scrim" hidden></div>
 </div>
 
 <script>
@@ -2942,5 +3121,32 @@ document.querySelector('.app-shell')?.addEventListener('click', event => {
 });
 
 </script>
+<script>
+/* UI v3: mở/đóng bảng danh sách câu trên màn hình nhỏ, gắn nhãn cho thanh bên dạng biểu tượng */
+(function(){
+  var sheet=document.querySelector('.question-sidebar'),fab=document.getElementById('map-fab'),scrim=document.getElementById('sheet-scrim'),pos=document.getElementById('position');
+  if(!sheet||!fab||!scrim)return;
+  function setOpen(open){
+    sheet.classList.toggle('is-open',open);fab.setAttribute('aria-expanded',open?'true':'false');
+    scrim.hidden=!open;
+    if(open){var cur=sheet.querySelector('.is-current');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'center'});}
+  }
+  function label(){var t=(pos&&pos.textContent||'').trim();var s=document.getElementById('map-fab-label');if(s)var m=t.match(/(\d+)\s*\/\s*(\d+)\s*$/);s.textContent=m?m[1]+' / '+m[2]:'Danh sách câu';}
+  fab.addEventListener('click',function(){setOpen(true)});
+  scrim.addEventListener('click',function(){setOpen(false)});
+  var close=sheet.querySelector('.sheet-close');if(close)close.addEventListener('click',function(){setOpen(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('is-open'))setOpen(false)});
+  var map=document.getElementById('question-map');
+  if(map)map.addEventListener('click',function(e){if(e.target.closest('button')&&window.matchMedia('(max-width:1179px)').matches)setTimeout(function(){setOpen(false)},120)});
+  if(pos&&window.MutationObserver)new MutationObserver(label).observe(pos,{childList:true,characterData:true,subtree:true});
+  label();
+  var lbl={star:'Đánh dấu','show-vocab':'Từ vựng','show-hints':'Câu sai','export-wrong':'Xuất câu sai','groq-chat-open':'Trợ lý'};
+  var shortLbl={'export-wrong':'Xuất'};
+  Object.keys(lbl).forEach(function(id){var b=document.getElementById(id);if(b){b.setAttribute('data-label',lbl[id]);b.setAttribute('data-short',shortLbl[id]||lbl[id]);}});
+  document.querySelectorAll('.sidebar-link').forEach(function(b){if(!b.title)b.title=b.textContent.replace(/\s+/g,' ').trim();});
+  window.addEventListener('resize',function(){if(!window.matchMedia('(max-width:1179px)').matches)setOpen(false)});
+})();
+</script>
+
 </body>
 </html>
