@@ -321,9 +321,9 @@ function selectSet(id) {
   marked = new Set(progress.marked || []);
   mockDraft = progress.mockDraft || null;
   mockHistory = progress.mockHistory || [];
-  get('mock-start').disabled = active.length < 53;
-  get('mock-start').title = active.length < 53 ? 'Bộ đề cần ít nhất 53 câu' : '';
-  get('mock-start').textContent = mockDraft ? 'Tiếp tục thi thử' : 'Thi thử · 53 câu';
+  get('mock-start').disabled = active.length < 1;
+  get('mock-start').title = active.length < 1 ? 'Bộ đề chưa có câu hỏi' : '';
+  get('mock-start').textContent = mockDraft ? 'Tiếp tục thi thử' : 'Thi thử';
   notes = new Map(progress.notes || []);
   pendingHints = new Set(progress.pendingHints || []);
   learned = new Set(progress.learned || []);
@@ -487,7 +487,7 @@ get('export-wrong').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   get('stats').textContent = 'Đã xuất ' + numbers.length + ' câu sai ra tệp ' + link.download + '.';
 };
-let mockDraft = null, mockHistory = [];
+let mockDraft = null, mockHistory = [], mockTimer = 0;
 const mockDialog = get('mock-dialog'), mockBody = get('mock-body'), mockGrid = get('mock-grid');
 function mockElement(tag, text, parent) {
   const node = document.createElement(tag);
@@ -502,6 +502,8 @@ function mockButton(text, action, parent = mockBody) {
   return button;
 }
 function mockPage(title) {
+  clearInterval(mockTimer);
+  mockTimer = 0;
   get('mock-map').hidden = true;
   get('mock-title').textContent = title;
   mockGrid.replaceChildren();
@@ -522,8 +524,16 @@ function mockQuestion(card, parent) {
 function drawMockExam() {
   const exam = mockDraft;
   const card = active.find(c => c.number === exam.ids[exam.index]);
+  if (!Number.isFinite(exam.endAt)) {
+    exam.durationMinutes = Number(exam.durationMinutes) || 45;
+    exam.endAt = Date.now() + exam.durationMinutes * 60000;
+    save();
+  }
   mockPage('Thi thử · '+selector.selectedOptions[0].textContent);
   get('mock-map').hidden = false;
+  const timer = mockElement('p','',mockBody);
+  timer.className = 'mock-timer';
+  timer.setAttribute('role','timer');
   const status = mockElement('p','',mockBody);
   function updateGrid() {
     let complete = 0;
@@ -536,6 +546,15 @@ function drawMockExam() {
     }
     status.textContent = 'Câu '+(exam.index+1)+' / '+exam.ids.length+' · Đã trả lời đủ '+complete+' câu';
   }
+  function updateTimer() {
+    const remaining = Math.max(0, exam.endAt - Date.now());
+    const seconds = Math.ceil(remaining / 1000);
+    timer.textContent = 'Thời gian còn lại: '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    timer.classList.toggle('is-low', remaining <= 5 * 60000);
+    if (remaining <= 0) finishMock('timeout');
+  }
+  updateTimer();
+  if (exam.endAt > Date.now()) mockTimer = setInterval(updateTimer,1000);
   function goTo(i) { exam.index = i; save(); drawMockExam(); }
   exam.ids.forEach((id,i) => {
     const button = mockButton(String(i+1),()=>goTo(i),mockGrid);
@@ -581,18 +600,39 @@ function drawMockExam() {
   const receipt = mockElement('span',get('save-warning').textContent,actions);
   receipt.setAttribute('role','status');
 }
-get('mock-start').onclick = () => {
-  if (!mockDraft) {
-    const sample = optionIndices(active,true).slice(0,53).map(i=>active[i]);
-    if (sample.length !== 53) return;
+function showMockSetup() {
+  mockPage('Thiết lập bài thi thử');
+  const intro = mockElement('p','Chọn số câu hỏi và thời gian làm bài. Mỗi câu chỉ được tính đúng khi chọn đủ và chính xác toàn bộ đáp án.',mockBody);
+  intro.className = 'mock-setup-intro';
+  const form = document.createElement('form');
+  form.className = 'mock-setup';
+  const countLabel = mockElement('label','Số câu hỏi',form);
+  countLabel.htmlFor = 'mock-count';
+  const count = document.createElement('input');
+  count.id = 'mock-count'; count.type = 'number'; count.min = '1'; count.max = String(active.length);
+  count.step = '1'; count.value = String(Math.min(53,active.length)); count.required = true;
+  form.append(count);
+  const timeLabel = mockElement('label','Thời gian làm bài',form);
+  timeLabel.htmlFor = 'mock-duration';
+  const duration = document.createElement('select');
+  duration.id = 'mock-duration';
+  for (const minutes of [15,30,45,60,90,120]) duration.add(new Option(minutes+' phút',String(minutes)));
+  duration.value = '45'; form.append(duration);
+  const submit = mockButton('Bắt đầu thi thử',()=>{
+    count.value = String(Math.trunc(Number(count.value)));
+    if (!form.reportValidity() || Number(count.value) < 1 || Number(count.value) > active.length) return;
+    const total = Number(count.value), minutes = Number(duration.value);
+    const sample = optionIndices(active,true).slice(0,total).map(i=>active[i]);
     mockDraft = {ids:sample.map(c=>c.number),orders:sample.map(c=>optionIndices(c.options,shuffleAnswers.checked)),
-      required:sample.map(c=>c.correct.length),choices:{},index:0};
+      required:sample.map(c=>c.correct.length),choices:{},index:0,durationMinutes:minutes,endAt:Date.now()+minutes*60000};
     get('mock-start').textContent = 'Tiếp tục thi thử';
-    save();
-  }
-  drawMockExam();
-};
-function finishMock() {
+    save(); drawMockExam();
+  },form);
+  submit.type = 'button'; mockBody.append(form);
+  if (mockDraft) mockButton('Tiếp tục bài thi đang làm',drawMockExam);
+}
+get('mock-start').onclick = () => mockDraft ? drawMockExam() : showMockSetup();
+function finishMock(reason = 'manual') {
   if (!mockDraft) return;
   const {ids,choices} = mockDraft;
   const missed = [];
@@ -602,9 +642,10 @@ function finishMock() {
     if (!passed) missed.push(id);
     attempts.set(id,selected); record(id,passed,selected.length>0);
   }
-  const result = {ids,choices,missed,date:new Date().toISOString()};
+  const result = {ids,choices,missed,date:new Date().toISOString(),durationMinutes:mockDraft.durationMinutes,
+    elapsedSeconds:Math.max(0,Math.round((mockDraft.durationMinutes*60000-(mockDraft.endAt-Date.now()))/1000)),finishReason:reason};
   mockHistory.unshift(result); mockDraft = null;
-  get('mock-start').textContent = 'Thi thử · 53 câu';
+  get('mock-start').textContent = 'Thi thử';
   updateStats(); save(); syncAfterSubmit(); showMockResult(result);
 }
 function mockScore(result) {
@@ -639,7 +680,8 @@ function downloadMockCertificate(result) {
 function showMockResult(result) {
   const score = mockScore(result);
   mockPage('Kết quả thi thử · '+(score.passed?'PASS':'Chưa đạt'));
-  mockElement('p',score.text+' · '+new Date(result.date).toLocaleString('vi-VN'),mockBody);
+  mockElement('p',score.text+' · '+(score.passed?'Đạt từ 72% trở lên':'Chưa đạt mức 72%')+' · '+new Date(result.date).toLocaleString('vi-VN'),mockBody);
+  mockElement('p','Thời gian: '+(result.durationMinutes || '—')+' phút · '+(result.finishReason==='timeout'?'Tự động nộp khi hết giờ':'Đã nộp bài'),mockBody);
   mockButton('Lịch sử thi thử',showMockHistory);
   if (score.passed) mockButton('Tải chứng chỉ thi thử',()=>downloadMockCertificate(result));
   mockElement('h3','Câu sai và bỏ trống ('+result.missed.length+')',mockBody);
