@@ -794,6 +794,36 @@ footer{padding:8px 2px}
   .app-shell>main>article .option,.option{padding:6px;font-size:.82rem;gap:5px}
 }
 
+
+/* Groq mobile reliability: usable composer above the on-screen keyboard */
+@media(max-width:720px){
+  .groq-chat-dialog{
+    position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+    margin:0;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+    display:none;overflow:hidden;
+  }
+  .groq-chat-dialog[open]{display:flex;flex-direction:column}
+  .groq-chat-header,.groq-chat-toolbar{flex:none;min-width:0}
+  .groq-chat-toolbar{padding:6px 0;gap:6px}
+  .groq-chat-layout{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:64px minmax(0,1fr);
+    flex:1;min-height:0;height:auto;gap:6px;
+  }
+  .groq-chat-list{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;min-width:0;min-height:0;gap:6px;padding:4px}
+  .groq-chat-list-item{display:flex;flex:0 0 min(72vw,230px);min-width:0;align-items:center;gap:4px}
+  .groq-chat-item-actions{flex-direction:row;flex:none}
+  .groq-chat-main{min-height:0;min-width:0}
+  .groq-chat-messages{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .groq-compose{display:flex;flex:none;align-items:flex-end;gap:6px;margin:6px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .groq-compose textarea{flex:1;width:0;min-width:0;max-height:24dvh;min-height:44px;font-size:16px;line-height:1.4}
+  .groq-compose button{flex:0 0 58px;min-width:58px;min-height:44px;touch-action:manipulation}
+}
+@media(max-width:380px){
+  .groq-chat-dialog{padding-left:6px;padding-right:6px}
+  .groq-chat-layout{grid-template-rows:58px minmax(0,1fr)}
+  .groq-compose button{flex-basis:52px;min-width:52px}
+}
+
 </style>
 </head>
 <body>
@@ -1568,34 +1598,53 @@ function groqSystemMessages(conversation) {
 async function callGroq(messages) {
   let apiKey, model;
   try {
-    apiKey = localStorage.getItem(groqApiKeyStorageKey) || '';
-    model = localStorage.getItem(groqModelStorageKey) || defaultGroqModel;
+    apiKey = (localStorage.getItem(groqApiKeyStorageKey) || get('groq-api-key').value || '').trim();
+    model = (localStorage.getItem(groqModelStorageKey) || get('groq-model').value || defaultGroqModel).trim();
   } catch (error) {
-    throw Error('Không đọc được cấu hình Groq: ' + error.message);
+    throw Error('Không đọc được cấu hình Groq trên thiết bị này: ' + error.message);
   }
   if (!apiKey) {
     get('common-settings').open = true;
+    get('groq-key-status').textContent = 'Thiết bị này chưa có API key. Hãy nhập key, bấm Lưu cấu hình Groq rồi thử gửi lại.';
     get('groq-api-key').focus();
-    throw Error('Hãy nhập và lưu Groq API key trong phần Cài đặt chung.');
+    throw Error('Chưa cấu hình Groq trên thiết bị này. API key không tự đồng bộ giữa máy tính và điện thoại; hãy nhập key trong Cài đặt chung và bấm Lưu cấu hình Groq.');
   }
+  if (!model) throw Error('Tên model Groq đang để trống. Hãy kiểm tra lại Cài đặt chung.');
+  if (!navigator.onLine) throw Error('Thiết bị đang ngoại tuyến. Hãy kiểm tra Wi-Fi/4G rồi thử gửi lại.');
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 90000);
+  const timeout = setTimeout(() => controller.abort(), 120000);
   try {
     let answer = '', finishReason = 'stop', requestCount = 0;
     do {
       requestCount++;
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method:'POST',
-        headers:{'Content-Type':'application/json', Authorization:'Bearer ' + apiKey},
-        signal:controller.signal,
-        body:JSON.stringify({model, messages, temperature:0.2, max_tokens:4096})
-      });
+      let response;
+      try {
+        response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method:'POST',
+          mode:'cors',
+          credentials:'omit',
+          cache:'no-store',
+          headers:{'Content-Type':'application/json', Authorization:'Bearer ' + apiKey},
+          signal:controller.signal,
+          body:JSON.stringify({model, messages, temperature:0.2, max_tokens:4096})
+        });
+      } catch (error) {
+        if (controller.signal.aborted) throw error;
+        if (!navigator.onLine) throw Error('Mất kết nối Internet trong lúc gửi yêu cầu Groq. Hãy kiểm tra Wi-Fi/4G và gửi lại.');
+        throw Error('Không kết nối được Groq từ trình duyệt này. Có thể mạng di động/DNS/VPN đang chặn api.groq.com hoặc trình duyệt từ chối kết nối CORS. Hãy thử đổi Wi-Fi/4G hoặc mở trang bằng Chrome/Safari mới nhất. Chi tiết: ' + (error?.message || 'Network error'));
+      }
       let result;
       try { result = await response.json(); }
-      catch { throw Error('Groq trả về phản hồi không đọc được.'); }
-      if (!response.ok) throw Error(result.error?.message || 'Groq trả lỗi HTTP ' + response.status + '.');
+      catch { throw Error('Groq trả về dữ liệu không hợp lệ (HTTP ' + response.status + '). Hãy thử lại sau.'); }
+      if (!response.ok) {
+        const message = result.error?.message || 'Groq trả lỗi HTTP ' + response.status + '.';
+        if (response.status === 401) throw Error('Groq API key không hợp lệ hoặc đã bị thu hồi. Hãy kiểm tra và lưu lại key trên thiết bị này.');
+        if (response.status === 403) throw Error('Groq từ chối truy cập (403). Kiểm tra quyền API key, tài khoản hoặc giới hạn khu vực/mạng.');
+        if (response.status === 429) throw Error('Groq đang giới hạn số yêu cầu (429). Chờ một chút rồi thử lại. ' + message);
+        throw Error(message);
+      }
       const chunk = result.choices?.[0]?.message?.content;
-      if (typeof chunk !== 'string' || !chunk.trim()) throw Error('Groq không trả về nội dung.');
+      if (typeof chunk !== 'string' || !chunk.trim()) throw Error('Groq không trả về nội dung. Hãy kiểm tra model đang chọn còn được hỗ trợ.');
       answer += chunk;
       finishReason = result.choices?.[0]?.finish_reason || 'stop';
       if (finishReason === 'length' && requestCount < 6) {
@@ -1605,7 +1654,7 @@ async function callGroq(messages) {
     } while (finishReason === 'length' && requestCount < 6);
     return {answer:answer.trim(), model, truncated:finishReason === 'length'};
   } catch (error) {
-    if (controller.signal.aborted) throw Error('Yêu cầu Groq quá thời gian chờ.');
+    if (controller.signal.aborted) throw Error('Groq mất quá nhiều thời gian để phản hồi (120 giây). Kiểm tra kết nối rồi gửi lại.');
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -1914,8 +1963,13 @@ get('groq-chat-form').addEventListener('submit', async event => {
     get('groq-chat-status').textContent = 'Hãy tạo cuộc hội thoại mới trước.';
     return;
   }
-  input.value = '';
-  await sendGroqMessage(conversation.id, content, 'general');
+  const sendButton = get('groq-chat-send');
+  sendButton.disabled = true;
+  get('groq-chat-status').textContent = 'Đang gửi yêu cầu đến Groq...';
+  const sent = await sendGroqMessage(conversation.id, content, 'general');
+  if (!sent && !input.value) input.value = content;
+  sendButton.disabled = false;
+  if (!sent) input.focus();
 });
 get('groq-chat-input').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey) {
