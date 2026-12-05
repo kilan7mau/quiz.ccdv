@@ -525,6 +525,8 @@ footer{padding:8px 2px}
 .question-map-grid button.is-done{background:#e4f6ef;border-color:#a6dfc8;color:#147b59}
 .question-map-grid button.is-wrong{background:#fff0ef;border-color:#f0c1bd;color:#ad514c}
 .question-map-grid button.is-marked{box-shadow:inset 0 -3px #e0ae42}
+.question-map-grid button.is-answered{background:#e8effb;border-color:#a8bfdf;color:#315fa7}
+[data-theme=dark] .question-map-grid button.is-answered{background:#2a3e5b;border-color:#5979a5;color:#dceaff}
 .question-map-grid button:disabled{opacity:.65;cursor:not-allowed}
 .question-map-summary{display:grid;gap:10px}
 .question-map-summary>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:.75rem;color:#65758d}
@@ -2914,10 +2916,11 @@ function updateQuestionMap() {
     if (card.number === current) button.classList.add('is-current');
     else if (wrong.has(card.number)) button.classList.add('is-wrong');
     else if (learned.has(card.number)) button.classList.add('is-done');
+    else if (responses.has(card.number)) button.classList.add('is-answered');
     if (marked.has(card.number)) button.classList.add('is-marked');
-    button.disabled = mode === 'test' || mode === 'cycle';
+    button.disabled = mode === 'cycle';
     button.addEventListener('click', () => {
-      if (mode === 'test' || mode === 'cycle') return;
+      if (mode === 'cycle') return;
       index = position;
       render();
       if (window.matchMedia('(max-width: 900px)').matches)
