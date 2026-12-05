@@ -813,3 +813,39 @@ footer{padding:8px 2px}
   .groq-compose button{flex-basis:52px;min-width:52px}
 }
 
+
+
+/* UI refresh: clearer hierarchy, comfortable reading width and consistent surfaces */
+:root{--surface:#f7f9fc;--surface-raised:#fff;--accent:#315fa7;--accent-soft:#edf3ff}
+[data-theme=dark]{--surface:#1b293b;--surface-raised:#233246;--accent:#79a4e8;--accent-soft:#263d5e}
+.app-shell>main>article{background:var(--surface-raised);border-color:var(--line);box-shadow:0 4px 18px rgba(25,45,73,.045)}
+.app-shell>main>article #question{max-width:1040px;margin:clamp(14px,2vw,26px) auto clamp(18px,2.4vw,30px);font-size:clamp(1.02rem,1.12vw,1.2rem);line-height:1.68}
+.app-shell>main>article #options{max-width:1120px;margin-inline:auto;gap:10px}
+.app-shell>main>article .option{min-height:58px;padding:12px 14px;border:1px solid var(--line);background:var(--surface-raised);transition:border-color .15s,background .15s,box-shadow .15s}
+.app-shell>main>article .option:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 12%,transparent)}
+.app-shell>main>article .option:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 28%,transparent);outline-offset:2px}
+.app-shell>main>article #controls{max-width:1120px;margin:18px auto 0}
+.app-shell>main>article #feedback{line-height:1.55}
+.app-shell>main>header{gap:12px}
+.app-shell>main>header h1{letter-spacing:-.03em}
+.app-shell>main>nav{backdrop-filter:blur(12px)}
+.app-shell>main>:is(#common-settings,#progress-panel){border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-raised)}
+.app-shell>main>details>summary{font-weight:650}
+.app-shell button,.app-shell select{transition:background .15s,border-color .15s,box-shadow .15s}
+.app-shell button:enabled:active{transform:translateY(1px)}
+.question-map-panel,.session-card,.question-map-summary{border-radius:14px}
+@media(min-width:1500px){
+ .app-shell{--rail:176px;--side:248px;gap:16px}
+ .app-shell>main>article{padding:clamp(24px,2.2vw,38px)}
+ .app-shell>main>article #question{font-size:1.2rem}
+}
+@media(max-width:720px){
+ .app-shell>main>article{border-radius:13px;padding:12px 10px}
+ .app-shell>main>article #question{font-size:1rem;line-height:1.58;margin:10px 2px 16px}
+ .app-shell>main>article :is(#options,.mock-options){grid-template-columns:minmax(0,1fr)}
+ .app-shell>main>article .option{min-height:52px;padding:10px;align-items:center}
+ .app-shell>main>article #controls{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
