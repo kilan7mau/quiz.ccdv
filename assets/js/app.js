@@ -111,16 +111,10 @@ function render() {
   }
 }
 function optionIndices(options, shuffle) {
-  const indices = options.map((_, i) => i);
-  if (!shuffle) return indices;
-  for (let i = indices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [indices[i], indices[j]] = [indices[j], indices[i]];
-  }
-  return indices;
+  return QuizModules.quiz.shuffleIndices(options, shuffle);
 }
 function correctIndices(card) {
-  return card.options.flatMap((answer, i) => card.correct.includes(answer) ? [i] : []);
+  return QuizModules.quiz.correctIndices(card);
 }
 function gradeWhenComplete() {
   const card = deck[index];
@@ -614,8 +608,8 @@ function finishMock() {
   updateStats(); save(); syncAfterSubmit(); showMockResult(result);
 }
 function mockScore(result) {
-  const total = result.ids.length, correct = total-result.missed.length;
-  return {passed:correct*100>85*total,text:correct+' / '+total+' câu đúng · '+(correct*100/total).toFixed(2)+'%'};
+  const score = QuizModules.mockExam.summarizeMockResult(result);
+  return {passed:score.passed,text:score.correctCount+' / '+score.total+' câu đúng · '+score.percentage.toFixed(2)+'%'};
 }
 function reviewMock(ids) {
   for (const id of ids) { wrong.add(id); learned.delete(id); }
@@ -694,18 +688,10 @@ function localData() {
   return data;
 }
 function hashText(text) {
-  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (h2 >>> 0).toString(16).padStart(8,'0') + (h1 >>> 0).toString(16).padStart(8,'0');
+  return QuizModules.sync.hashText(text);
 }
 function dataHash(data) {
-  return hashText(JSON.stringify(Object.keys(data).sort().map(key => [key, data[key]])));
+  return QuizModules.sync.hashData(data);
 }
 function makeSnapshot(data = localData()) {
   return {app:snapshotApp, version:1, savedAt:new Date().toISOString(), data};
@@ -965,11 +951,7 @@ function enableVocabularyDrag(popup) {
 enableVocabularyDrag(vocabEditor);
 enableVocabularyDrag(get('vocab-dialog'));
 function parseVocabulary(text) {
-  const rows = JSON.parse(text);
-  if (!Array.isArray(rows) || rows.some(row => !row || ['id','term','meaning','context','source','createdAt','updatedAt'].some(key => typeof row[key] !== 'string') || !row.id || !row.term.trim() || !row.meaning.trim())
-      || new Set(rows.map(row => row.id)).size !== rows.length)
-    throw Error('Dữ liệu sổ từ vựng không hợp lệ. Hãy khôi phục từ bản sao lưu.');
-  return rows;
+  return QuizModules.vocabulary.parseVocabulary(text);
 }
 function readVocabulary() {
   return parseVocabulary(localStorage.getItem(vocabKey) || '[]');
