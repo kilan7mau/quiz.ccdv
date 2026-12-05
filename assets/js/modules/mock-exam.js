@@ -13,6 +13,7 @@ export function summarizeMockResult(result) {
     total,
     correctCount,
     percentage: total ? correctCount * 100 / total : 0,
-    passed: total > 0 && correctCount * 100 > 85 * total
+    passMark: 72,
+    passed: total > 0 && correctCount * 100 >= 72 * total
   };
 }
