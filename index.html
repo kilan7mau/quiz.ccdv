@@ -725,6 +725,75 @@ footer{padding:8px 2px}
   .app-shell>main>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){flex-direction:column;gap:3px;height:52px;min-height:52px;border-radius:12px}
   .app-shell>main>nav .nav-actions .icon-button::after{content:attr(data-short);display:block;font-size:.66rem;font-weight:600}
 }
+
+/* ===== UI v3.2: đáp án 2x2 + thanh công cụ/taskbar siêu gọn ===== */
+.app-shell{--rail:164px;--side:224px;gap:12px;padding:12px 14px}
+.app-shell>main{min-height:calc(100dvh - 24px)}
+.app-sidebar{gap:7px;padding:10px 8px}
+.app-sidebar .brand{gap:7px;padding:2px 5px 12px}
+.app-sidebar .brand-mark{width:30px;height:30px;border-radius:9px;font-size:17px}
+.app-sidebar .brand strong{font-size:.88rem}
+.app-sidebar .brand small{font-size:.64rem}
+.app-sidebar .sidebar-label{padding:6px 8px 3px;font-size:.6rem}
+.app-sidebar .sidebar-link{min-height:34px;padding:6px 8px;gap:8px;font-size:.78rem}
+.app-sidebar .sidebar-link>span{width:17px;font-size:.9rem}
+.app-sidebar .sidebar-note{padding:7px 5px;font-size:.65rem}
+.app-shell>main>nav{min-height:0;padding:4px 6px;gap:5px;border-radius:10px}
+.app-shell>main>nav .nav-navigation{gap:4px}
+.app-shell>main>nav .nav-actions{gap:4px}
+.app-shell>main>nav .icon-button{width:32px;height:32px;min-height:32px;padding:0;border-radius:8px}
+.app-shell>main>nav .icon-button .header-icon{width:15px;height:15px}
+.app-shell>main>nav .jump-control{height:32px;min-height:32px;border-radius:8px}
+.app-shell>main>nav .jump-control input#jump{width:42px;font-size:.84rem}
+.app-shell>main>nav .jump-control #go{width:30px}
+.app-shell>main>nav .jump-control #go .header-icon{width:14px;height:14px}
+@container toolbar (min-width:820px){
+  .app-shell>main>nav .nav-actions .icon-button{width:auto;padding:0 9px}
+  .app-shell>main>nav .nav-actions .icon-button::after{font-size:.72rem}
+}
+/* Luôn giữ 4 đáp án thành lưới 2 cột x 2 hàng */
+.app-shell>main>article :is(#options,.mock-options),
+:is(#options,.mock-options){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app-shell>main>article .option,.option{min-width:0;min-height:48px;padding:8px 10px;gap:7px;border-radius:9px}
+.option-text{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:1179px){
+  .app-shell{--rail:56px;grid-template-columns:var(--rail) minmax(0,1fr);gap:10px;padding:10px 12px}
+  .app-sidebar{padding:8px 5px;gap:5px}
+  .app-sidebar .brand{padding:2px 0 8px}
+  .app-sidebar .brand-mark{width:28px;height:28px}
+  .app-sidebar .sidebar-link{width:40px;min-height:40px;padding:0}
+  .app-sidebar .sidebar-link>span{font-size:1.05rem}
+}
+@media(max-width:899px){
+  .app-shell{grid-template-columns:minmax(0,1fr);padding:8px 10px calc(62px + env(safe-area-inset-bottom))}
+  .app-sidebar{height:auto;min-height:0;gap:3px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));border-radius:11px 11px 0 0}
+  .app-sidebar .sidebar-link{min-height:36px;height:36px;gap:1px;padding:3px 2px;font-size:.58rem;line-height:1}
+  .app-sidebar .sidebar-link>span{font-size:.95rem;line-height:1}
+  .map-fab{bottom:calc(52px + env(safe-area-inset-bottom));height:34px;padding:0 11px;font-size:.76rem}
+}
+@media(max-width:720px){
+  .app-shell>main>nav{grid-template-columns:minmax(0,1fr);gap:4px;padding:4px}
+  .app-shell>main>nav .nav-navigation{grid-template-columns:34px 34px minmax(0,1fr);gap:4px}
+  .app-shell>main>nav .nav-navigation :is(#prev,#next){height:32px;min-height:32px;border-radius:7px}
+  .app-shell>main>nav .jump-control{height:32px;min-height:32px;border-radius:7px}
+  .app-shell>main>nav .jump-control input#jump{font-size:.86rem}
+  .app-shell>main>nav .jump-control #go{width:32px}
+  .app-shell>main>nav .nav-actions{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+  .app-shell>main>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){height:34px;min-height:34px;flex-direction:row;gap:0;border-radius:7px}
+  .app-shell>main>nav .nav-actions .icon-button::after{display:none}
+  .app-shell>main>article :is(#options,.mock-options),
+  :is(#options,.mock-options){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .app-shell>main>article .option,.option{min-height:46px;padding:7px 8px;font-size:.88rem;align-items:flex-start}
+  .option input{margin-top:3px}
+  .num{width:1.45em;font-size:.82em}
+}
+@media(max-width:380px){
+  .app-shell{padding-inline:6px}
+  .app-sidebar .sidebar-link{font-size:.54rem}
+  .app-shell>main>nav .icon-button .header-icon{width:14px;height:14px}
+  .app-shell>main>article .option,.option{padding:6px;font-size:.82rem;gap:5px}
+}
+
 </style>
 </head>
 <body>
