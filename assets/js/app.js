@@ -529,6 +529,7 @@ function drawMockExam() {
     exam.endAt = Date.now() + exam.durationMinutes * 60000;
     save();
   }
+  if (exam.endAt <= Date.now()) { finishMock('timeout'); return; }
   mockPage('Thi thử · '+selector.selectedOptions[0].textContent);
   get('mock-map').hidden = false;
   const timer = mockElement('p','',mockBody);
