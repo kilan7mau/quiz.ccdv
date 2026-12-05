@@ -849,3 +849,14 @@ footer{padding:8px 2px}
 @media(prefers-reduced-motion:reduce){
  .app-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Mock exam setup and countdown */
+.mock-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:center;max-width:560px;margin:18px 0}
+.mock-setup label{font-weight:650}
+.mock-setup input,.mock-setup select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
+.mock-setup button{grid-column:1/-1;min-height:44px}
+.mock-timer{position:sticky;top:0;z-index:2;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:750;font-variant-numeric:tabular-nums;text-align:center}
+.mock-timer.is-low{color:#b42318;border-color:#e5a09b;background:#fff1f0}
+[data-theme=dark] .mock-timer.is-low{color:#ffaaa3;background:#422b31;border-color:#92535a}
+@media(max-width:520px){.mock-setup{grid-template-columns:1fr}.mock-setup button{grid-column:auto}}
