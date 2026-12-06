@@ -1,0 +1,33 @@
+{
+  "name": "Bộ đề mẫu",
+  "questions": [
+    {
+      "question": "Thủ đô của Việt Nam là thành phố nào?",
+      "options": ["Hà Nội", "Đà Nẵng", "Huế", "TP. Hồ Chí Minh"],
+      "answers": [1],
+      "explanations": [
+        "Đúng. Hà Nội là thủ đô của Việt Nam.",
+        "Sai. Đà Nẵng là thành phố trực thuộc trung ương ở miền Trung.",
+        "Sai. Huế là cố đô triều Nguyễn.",
+        "Sai. TP. Hồ Chí Minh là trung tâm kinh tế lớn nhất nước."
+      ]
+    },
+    {
+      "question": [
+        "Chọn các số nguyên tố.",
+        "Câu có nhiều đáp án đúng: answers liệt kê số thứ tự (bắt đầu từ 1) của mọi đáp án đúng."
+      ],
+      "options": ["2", "4", "5", "9"],
+      "answers": [1, 3]
+    },
+    {
+      "question": "HTML là viết tắt của cụm từ nào?",
+      "options": [
+        "HyperText Markup Language",
+        "High Tech Modern Language",
+        "Hyperlink and Text Management Logic"
+      ],
+      "answers": [1]
+    }
+  ]
+}
