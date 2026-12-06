@@ -8,7 +8,7 @@
     scrim.hidden=!open;
     if(open){var cur=sheet.querySelector('.is-current');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'center'});}
   }
-  function label(){var t=(pos&&pos.textContent||'').trim();var s=document.getElementById('map-fab-label');if(s)var m=t.match(/(\d+)\s*\/\s*(\d+)\s*$/);s.textContent=m?m[1]+' / '+m[2]:'Danh sách câu';}
+  function label(){var t=(pos&&pos.textContent||'').trim();var s=document.getElementById('map-fab-label');if(!s)return;var m=t.match(/(\d+)\s*\/\s*(\d+)\s*$/);s.textContent=m?m[1]+' / '+m[2]:'Danh sách câu';}
   fab.addEventListener('click',function(){setOpen(true)});
   scrim.addEventListener('click',function(){setOpen(false)});
   var close=sheet.querySelector('.sheet-close');if(close)close.addEventListener('click',function(){setOpen(false)});
