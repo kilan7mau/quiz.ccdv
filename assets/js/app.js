@@ -349,7 +349,9 @@ function selectSet(id) {
   responses = new Map(session.responses || []);
   submitted = mode === 'test' && !!session.submitted;
   get('summary').textContent = submitted ? session.summary || '' : '';
-  index = Math.max(0,deck.findIndex(card=>card.number === session.current));
+  const savedCurrent = Number(session.current ?? progress.currentQuestion);
+  const restoredIndex = deck.findIndex(card => card.number === savedCurrent);
+  index = restoredIndex >= 0 ? restoredIndex : 0;
   jump.max = active.length;
   selector.value = id;
   document.querySelector('h1').textContent = 'Luyện trắc nghiệm ' + (set?.name || 'CCAR-P');

@@ -210,7 +210,7 @@ function save() {
   if (reloading) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      marked:[...marked], learned:[...learned], wrong:[...wrong], studied:[...studied], attempts:[...attempts],
+      marked:[...marked], learned:[...learned], wrong:[...wrong], studied:[...studied], attempts:[...attempts], currentQuestion:deck[index]?.number,
       mistakeCounts:[...mistakeCounts],mockDraft,mockHistory,
       notes:[...notes], pendingHints:[...pendingHints], cycleQueue, cycleFrom, cycleTo, cycleRemaining:[...cycleRemaining], session:{mode, starredOnly, order:order.map(c=>c.number), current:deck[index]?.number,
         responses:[...responses], submitted, summary:submitted ? get('summary').textContent : ''}
@@ -219,6 +219,12 @@ function save() {
     get('save-warning').textContent = '';
   } catch { get('save-warning').textContent = 'Trình duyệt chưa lưu được tiến độ trên thiết bị.'; }
 }
+
+// Flush the current question and answers when mobile browsers background or unload the page.
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') save();
+});
 const progressGroups = [['Đã ôn',()=>studied],['Đã đánh dấu',()=>marked],['Đúng',()=>learned],['Sai',()=>wrong]].map(([name,values]) => {
   const section = document.createElement('details');
   const heading = document.createElement('summary');
