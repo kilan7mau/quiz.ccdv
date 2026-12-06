@@ -373,7 +373,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin:0 0 12p
   --accent-soft:#30496b;
   --shadow-soft:0 12px 32px rgba(0,0,0,.18);
 }
-main{width:100%;max-width:1600px}
+main{width:100%;max-width:none}
 main>header{position:relative}
 main>header h1{letter-spacing:-.035em}
 #common-settings{border:1px solid transparent;border-radius:12px;padding:0 10px}
@@ -393,7 +393,7 @@ main>article{
 }
 #card-status{display:flex;align-items:center;gap:8px;min-height:24px;font-weight:650}
 #question{
-  max-width:1080px;
+  max-width:none;
   margin:12px auto 22px;
   padding:clamp(12px,1.7vw,22px);
   border:1px solid var(--line);
@@ -443,14 +443,14 @@ footer{padding:8px 2px}
 [data-theme=dark] #groq-explain{background:#30496b;color:#dceaff;border-color:#6688b6}
 @media(min-width:1101px){
   main>header, #common-settings, nav, #stats, #progress-panel, #learn-progress, main>article, footer{
-    max-width:1360px;width:100%;margin-left:auto;margin-right:auto
+    max-width:none;width:100%;margin-left:auto;margin-right:auto
   }
-  main>article{max-width:1240px;padding:clamp(24px,2.4vw,38px)}
+  main>article{max-width:none;padding:clamp(24px,2.4vw,38px)}
   #learn-progress{margin-top:9px;margin-bottom:14px}
-  #question{max-width:1100px}
-  #options{max-width:1100px;margin-inline:auto}
-  #controls{max-width:1100px;margin:18px auto 0}
-  #groq-answer{max-width:1100px;margin:10px auto 0}
+  #question{max-width:none}
+  #options{max-width:none;margin-inline:0}
+  #controls{max-width:none;margin:18px 0 0}
+  #groq-answer{max-width:none;margin:10px 0 0}
 }
 @media(max-width:1100px){
   #question{padding:12px 14px}
@@ -491,7 +491,7 @@ footer{padding:8px 2px}
 .app-shell>main{width:100%;max-width:none;height:auto;min-height:calc(100dvh - 32px);margin:0;padding:0;overflow:visible}
 .app-shell>main>header{padding:8px 4px 13px;border-bottom-color:#dfe5ef}
 .app-shell>main>header h1{font-size:1.35rem}
-.app-shell>main>nav{background:white;border-color:#e1e7f0;border-radius:12px}
+.app-shell>main>header>nav{background:white;border-color:#e1e7f0;border-radius:12px}
 .app-shell>main>article{min-height:440px;overflow:visible;border:1px solid #e2e8f1;border-radius:14px;padding:clamp(18px,2vw,30px);box-shadow:0 8px 28px #1c31500a}
 .app-shell>main>#learn-progress{margin:12px 0 14px}
 .question-sidebar{position:sticky;top:16px;align-self:start;max-height:calc(100dvh - 32px);overflow:auto;padding-right:2px}
@@ -535,7 +535,7 @@ footer{padding:8px 2px}
 [data-theme=dark] .question-map-grid button.is-wrong{background:#512f37;color:#ffd0cd}
 @media(max-width:1250px) and (min-width:901px){.app-shell{grid-template-columns:190px minmax(0,1fr) 220px;gap:12px;padding:12px}.question-map-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.app-sidebar{padding:12px 8px}}
 @media(max-width:900px){.app-shell{grid-template-columns:1fr;gap:10px;padding:10px}.app-sidebar{position:static;height:auto;display:grid;grid-template-columns:1fr repeat(3,auto);align-items:center;gap:5px;padding:8px 10px}.brand{padding:0 4px}.brand-mark{width:34px;height:34px}.sidebar-label,.sidebar-spacer,.sidebar-note{display:none}.sidebar-link{width:auto;min-height:38px;justify-content:center;padding:7px 9px;font-size:.78rem}.sidebar-link>span{display:none}.app-shell>main{min-height:0}.question-sidebar{position:static;max-height:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}.session-card{grid-column:1}.question-map-panel{grid-column:2;grid-row:1 / span 2}.question-map-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-height:180px}.question-map-summary{grid-column:1;grid-row:2;gap:6px}.app-shell>main>article{min-height:0}}
-@media(max-width:560px){.app-shell{padding:7px;gap:8px}.app-sidebar{grid-template-columns:minmax(0,1fr) repeat(3,38px);gap:4px;padding:7px}.brand{gap:7px}.brand strong{font-size:.84rem}.brand small{font-size:.62rem}.sidebar-link{height:38px;min-height:38px;padding:5px;font-size:0}.sidebar-link>span{display:block;font-size:1rem}.app-shell>main>header h1{font-size:1.02rem}.app-shell>main>nav{padding:6px}.app-shell>main>article{padding:13px 10px}.question-sidebar{grid-template-columns:1fr}.session-card,.question-map-panel,.question-map-summary{grid-column:1;grid-row:auto}.session-card{padding:12px}.session-card h2{margin-top:9px}.session-progress-track{margin-top:10px}.question-map-panel{padding:12px}.question-map-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:155px}.question-map-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px}.question-map-summary>div{grid-template-columns:20px minmax(0,1fr);gap:4px;font-size:.65rem}.question-map-summary strong{grid-column:2}.app-shell>main>footer{padding-bottom:8px}}
+@media(max-width:560px){.app-shell{padding:7px;gap:8px}.app-sidebar{grid-template-columns:minmax(0,1fr) repeat(3,38px);gap:4px;padding:7px}.brand{gap:7px}.brand strong{font-size:.84rem}.brand small{font-size:.62rem}.sidebar-link{height:38px;min-height:38px;padding:5px;font-size:0}.sidebar-link>span{display:block;font-size:1rem}.app-shell>main>header h1{font-size:1.02rem}.app-shell>main>header>nav{padding:6px}.app-shell>main>article{padding:13px 10px}.question-sidebar{grid-template-columns:1fr}.session-card,.question-map-panel,.question-map-summary{grid-column:1;grid-row:auto}.session-card{padding:12px}.session-card h2{margin-top:9px}.session-progress-track{margin-top:10px}.question-map-panel{padding:12px}.question-map-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:155px}.question-map-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px}.question-map-summary>div{grid-template-columns:20px minmax(0,1fr);gap:4px;font-size:.65rem}.question-map-summary strong{grid-column:2}.app-shell>main>footer{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.question-map-grid button,.sidebar-link{transition:none}}
 
 
@@ -545,7 +545,7 @@ footer{padding:8px 2px}
 .app-shell>main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start;min-height:calc(100dvh - 36px)}
 .app-shell>main>*{grid-column:1/-1;order:5;margin-block:0}
 .app-shell>main>header{order:1;min-height:48px;padding:4px 2px 10px}
-.app-shell>main>nav{order:2}
+.app-shell>main>header>nav{order:2}
 .app-shell>main>#common-settings{order:3}
 .app-shell>main>#progress-panel{order:4}
 .app-shell>main>#save-warning{order:6}
@@ -554,11 +554,11 @@ footer{padding:8px 2px}
 .app-shell>main>footer{order:9}
 
 /* Thanh điều hướng câu: dính trên cùng khi cuộn, có nền riêng cho cả sáng/tối */
-.app-shell>main>nav{position:sticky;top:10px;z-index:30;padding:6px 8px;gap:8px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 97%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(20,40,70,.08)}
-[data-theme=dark] .app-shell>main>nav{background:color-mix(in srgb,#1b293b 97%,transparent);border-color:#34455d;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.app-shell>main>nav .icon-button{width:40px;height:40px}
-.app-shell>main>nav .jump-control{background:var(--surface)}
-.app-shell>main>nav .jump-control #go{height:38px}
+.app-shell>main>header>nav{position:sticky;top:10px;z-index:30;padding:6px 8px;gap:8px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 97%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(20,40,70,.08)}
+[data-theme=dark] .app-shell>main>header>nav{background:color-mix(in srgb,#1b293b 97%,transparent);border-color:#34455d;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.app-shell>main>header>nav .icon-button{width:40px;height:40px}
+.app-shell>main>header>nav .jump-control{background:var(--surface)}
+.app-shell>main>header>nav .jump-control #go{height:38px}
 
 /* Hai mục thu gọn nằm cùng một hàng; mở ra thì chiếm cả hàng và tự cuộn bên trong */
 .app-shell>main>:is(#common-settings,#progress-panel){grid-column:auto;align-self:start;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
@@ -579,7 +579,7 @@ footer{padding:8px 2px}
 .app-shell>main>#learn-progress{margin:0}
 .app-shell>main>article{padding:clamp(14px,1.8vw,26px);min-height:0}
 .app-shell>main>article #question{margin:10px auto 18px}
-.app-shell>main>article :is(#options,.mock-options){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));max-width:1100px;margin-inline:auto}
+.app-shell>main>article :is(#options,.mock-options){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));max-width:none;margin-inline:0}
 
 /* Cột phải: bản đồ câu tự cuộn, thẻ tiến độ và thống kê luôn hiển thị */
 .question-sidebar{overflow:hidden}
@@ -624,13 +624,13 @@ footer{padding:8px 2px}
 /* Điện thoại: thanh công cụ gọn trong hai hàng, không dính */
 @media(max-width:720px){
   .app-shell>main>header h1{font-size:1.02rem}
-  .app-shell>main>nav{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:6px;box-shadow:none}
-  .app-shell>main>nav .nav-navigation{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:6px;width:100%}
-  .app-shell>main>nav .nav-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%;margin:0}
-  .app-shell>main>nav :is(#prev,#next,#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){grid-column:auto;width:100%;height:42px;min-height:42px}
-  .app-shell>main>nav .jump-control{grid-column:auto;min-width:0;width:100%;min-height:42px}
-  .app-shell>main>nav .jump-control input{width:100%;min-height:40px}
-  .app-shell>main>nav .jump-control #go{width:42px;height:40px;min-height:40px}
+  .app-shell>main>header>nav{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:6px;box-shadow:none}
+  .app-shell>main>header>nav .nav-navigation{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:6px;width:100%}
+  .app-shell>main>header>nav .nav-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%;margin:0}
+  .app-shell>main>header>nav :is(#prev,#next,#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){grid-column:auto;width:100%;height:42px;min-height:42px}
+  .app-shell>main>header>nav .jump-control{grid-column:auto;min-width:0;width:100%;min-height:42px}
+  .app-shell>main>header>nav .jump-control input{width:100%;min-height:40px}
+  .app-shell>main>header>nav .jump-control #go{width:42px;height:40px;min-height:40px}
   .app-shell>main>:is(#common-settings,#progress-panel)[open]{max-height:min(70dvh,560px)}
   .app-shell>main>article{padding:12px 10px}
   .app-shell>main>article #question{margin:8px 0 12px}
@@ -647,7 +647,7 @@ footer{padding:8px 2px}
 .app-shell>main>:is(#common-settings,#progress-panel)>summary::-webkit-details-marker{display:none}
 .app-shell>main>:is(#common-settings,#progress-panel)>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
 .app-shell>main>:is(#common-settings,#progress-panel)[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
-.app-shell>main>nav .jump-control input{background:transparent;border:0;box-shadow:none}
+.app-shell>main>header>nav .jump-control input{background:transparent;border:0;box-shadow:none}
 @media(max-width:899px){
   .app-shell>.app-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .map-fab{height:42px;padding:0 14px;font-size:.9rem}
@@ -665,54 +665,54 @@ footer{padding:8px 2px}
 }
 
 /* ===== v3.1: thanh nút điều hướng gọn, rõ trạng thái, có nhãn khi đủ chỗ ===== */
-.app-shell>main>nav{container:toolbar/inline-size;gap:10px;min-height:54px;padding:7px 8px}
-.app-shell>main>nav .icon-button{--btn-bd:var(--line);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--btn-bd);border-radius:11px;background:var(--surface);color:var(--muted);transition:background .15s,border-color .15s,color .15s,transform .1s}
-.app-shell>main>nav .icon-button .header-icon{width:18px;height:18px}
-.app-shell>main>nav .icon-button:enabled:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);transform:none}
-.app-shell>main>nav .icon-button:enabled:active{transform:scale(.95)}
-.app-shell>main>nav .icon-button:disabled{opacity:.4;cursor:not-allowed}
-[data-theme=dark] .app-shell>main>nav{--btn-bd:#40536e}
-[data-theme=dark] .app-shell>main>nav .icon-button{--btn-bd:#40536e;background:#233246;color:#c9d6e8}
-[data-theme=dark] .app-shell>main>nav .icon-button:enabled:hover{background:#30496b;border-color:#6688b6;color:#e4efff}
+.app-shell>main>header>nav{container:toolbar/inline-size;gap:10px;min-height:54px;padding:7px 8px}
+.app-shell>main>header>nav .icon-button{--btn-bd:var(--line);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--btn-bd);border-radius:11px;background:var(--surface);color:var(--muted);transition:background .15s,border-color .15s,color .15s,transform .1s}
+.app-shell>main>header>nav .icon-button .header-icon{width:18px;height:18px}
+.app-shell>main>header>nav .icon-button:enabled:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);transform:none}
+.app-shell>main>header>nav .icon-button:enabled:active{transform:scale(.95)}
+.app-shell>main>header>nav .icon-button:disabled{opacity:.4;cursor:not-allowed}
+[data-theme=dark] .app-shell>main>header>nav{--btn-bd:#40536e}
+[data-theme=dark] .app-shell>main>header>nav .icon-button{--btn-bd:#40536e;background:#233246;color:#c9d6e8}
+[data-theme=dark] .app-shell>main>header>nav .icon-button:enabled:hover{background:#30496b;border-color:#6688b6;color:#e4efff}
 
 /* Nút "Câu tiếp" là hành động chính */
-.app-shell>main>nav #next{background:#315fa7;border-color:#315fa7;color:#fff}
-.app-shell>main>nav #next:enabled:hover{background:#274f8e;border-color:#274f8e;color:#fff}
-[data-theme=dark] .app-shell>main>nav #next{background:#4a78bf;border-color:#4a78bf;color:#fff}
-[data-theme=dark] .app-shell>main>nav #next:enabled:hover{background:#5a88cf;border-color:#5a88cf;color:#fff}
+.app-shell>main>header>nav #next{background:#315fa7;border-color:#315fa7;color:#fff}
+.app-shell>main>header>nav #next:enabled:hover{background:#274f8e;border-color:#274f8e;color:#fff}
+[data-theme=dark] .app-shell>main>header>nav #next{background:#4a78bf;border-color:#4a78bf;color:#fff}
+[data-theme=dark] .app-shell>main>header>nav #next:enabled:hover{background:#5a88cf;border-color:#5a88cf;color:#fff}
 
 /* Đánh dấu: màu hổ phách khi đang bật */
-.app-shell>main>nav #star[aria-pressed=true]{background:#fff3d6;border-color:#e2b24d;color:#a86f00}
-[data-theme=dark] .app-shell>main>nav #star[aria-pressed=true]{background:#4a3d1c;border-color:#c9a24b;color:#f5cf75}
+.app-shell>main>header>nav #star[aria-pressed=true]{background:#fff3d6;border-color:#e2b24d;color:#a86f00}
+[data-theme=dark] .app-shell>main>header>nav #star[aria-pressed=true]{background:#4a3d1c;border-color:#c9a24b;color:#f5cf75}
 
 /* Ô nhảy tới câu: một khối liền, không còn viền nội bộ */
-.app-shell>main>nav .jump-control{display:flex;align-items:stretch;gap:0;height:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--surface);overflow:hidden;transition:border-color .15s,box-shadow .15s}
-.app-shell>main>nav .jump-control>span{display:grid;place-items:center;padding:0 2px 0 12px;color:var(--muted);font-weight:700}
-.app-shell>main>nav .jump-control input#jump{width:56px;height:auto;min-height:0;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font-weight:650;text-align:center;-moz-appearance:textfield;appearance:textfield}
-.app-shell>main>nav .jump-control input#jump::-webkit-outer-spin-button,.app-shell>main>nav .jump-control input#jump::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.app-shell>main>nav .jump-control input#jump:focus-visible{outline:0}
-.app-shell>main>nav .jump-control #go{width:40px;height:auto;min-height:0;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
-.app-shell>main>nav .jump-control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-[data-theme=dark] .app-shell>main>nav .jump-control{background:#233246;border-color:#40536e}
-[data-theme=dark] .app-shell>main>nav .jump-control #go{border-left-color:#40536e;background:transparent}
-[data-theme=dark] .app-shell>main>nav .jump-control #go:enabled:hover{background:#30496b}
+.app-shell>main>header>nav .jump-control{display:flex;align-items:stretch;gap:0;height:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--surface);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.app-shell>main>header>nav .jump-control>span{display:grid;place-items:center;padding:0 2px 0 12px;color:var(--muted);font-weight:700}
+.app-shell>main>header>nav .jump-control input#jump{width:56px;height:auto;min-height:0;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font-weight:650;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.app-shell>main>header>nav .jump-control input#jump::-webkit-outer-spin-button,.app-shell>main>header>nav .jump-control input#jump::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.app-shell>main>header>nav .jump-control input#jump:focus-visible{outline:0}
+.app-shell>main>header>nav .jump-control #go{width:40px;height:auto;min-height:0;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
+.app-shell>main>header>nav .jump-control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+[data-theme=dark] .app-shell>main>header>nav .jump-control{background:#233246;border-color:#40536e}
+[data-theme=dark] .app-shell>main>header>nav .jump-control #go{border-left-color:#40536e;background:transparent}
+[data-theme=dark] .app-shell>main>header>nav .jump-control #go:enabled:hover{background:#30496b}
 
 /* Nhãn chữ cho nhóm thao tác: hiện khi thanh đủ rộng, hoặc dưới biểu tượng trên điện thoại */
-.app-shell>main>nav .nav-actions .icon-button::after{content:attr(data-label);display:none;font-size:.82rem;font-weight:650;line-height:1;white-space:nowrap}
+.app-shell>main>header>nav .nav-actions .icon-button::after{content:attr(data-label);display:none;font-size:.82rem;font-weight:650;line-height:1;white-space:nowrap}
 @container toolbar (min-width:820px){
-  .app-shell>main>nav .nav-actions .icon-button{width:auto;padding:0 13px}
-  .app-shell>main>nav .nav-actions .icon-button::after{display:inline}
+  .app-shell>main>header>nav .nav-actions .icon-button{width:auto;padding:0 13px}
+  .app-shell>main>header>nav .nav-actions .icon-button::after{display:inline}
 }
 @media(max-width:720px){
-  .app-shell>main>nav{gap:8px;padding:8px}
-  .app-shell>main>nav .nav-navigation{grid-template-columns:48px 48px minmax(0,1fr);gap:8px}
-  .app-shell>main>nav .nav-navigation :is(#prev,#next){height:46px;min-height:46px;border-radius:12px}
-  .app-shell>main>nav .jump-control{height:46px;min-height:46px;border-radius:12px}
-  .app-shell>main>nav .jump-control input#jump{flex:1;width:100%;font-size:1.05rem}
-  .app-shell>main>nav .jump-control #go{width:48px}
-  .app-shell>main>nav .nav-actions{gap:8px}
-  .app-shell>main>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){flex-direction:column;gap:3px;height:52px;min-height:52px;border-radius:12px}
-  .app-shell>main>nav .nav-actions .icon-button::after{content:attr(data-short);display:block;font-size:.66rem;font-weight:600}
+  .app-shell>main>header>nav{gap:8px;padding:8px}
+  .app-shell>main>header>nav .nav-navigation{grid-template-columns:48px 48px minmax(0,1fr);gap:8px}
+  .app-shell>main>header>nav .nav-navigation :is(#prev,#next){height:46px;min-height:46px;border-radius:12px}
+  .app-shell>main>header>nav .jump-control{height:46px;min-height:46px;border-radius:12px}
+  .app-shell>main>header>nav .jump-control input#jump{flex:1;width:100%;font-size:1.05rem}
+  .app-shell>main>header>nav .jump-control #go{width:48px}
+  .app-shell>main>header>nav .nav-actions{gap:8px}
+  .app-shell>main>header>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){flex-direction:column;gap:3px;height:52px;min-height:52px;border-radius:12px}
+  .app-shell>main>header>nav .nav-actions .icon-button::after{content:attr(data-short);display:block;font-size:.66rem;font-weight:600}
 }
 
 /* ===== UI v3.2: đáp án 2x2 + thanh công cụ/taskbar siêu gọn ===== */
@@ -727,18 +727,18 @@ footer{padding:8px 2px}
 .app-sidebar .sidebar-link{min-height:34px;padding:6px 8px;gap:8px;font-size:.78rem}
 .app-sidebar .sidebar-link>span{width:17px;font-size:.9rem}
 .app-sidebar .sidebar-note{padding:7px 5px;font-size:.65rem}
-.app-shell>main>nav{min-height:0;padding:4px 6px;gap:5px;border-radius:10px}
-.app-shell>main>nav .nav-navigation{gap:4px}
-.app-shell>main>nav .nav-actions{gap:4px}
-.app-shell>main>nav .icon-button{width:32px;height:32px;min-height:32px;padding:0;border-radius:8px}
-.app-shell>main>nav .icon-button .header-icon{width:15px;height:15px}
-.app-shell>main>nav .jump-control{height:32px;min-height:32px;border-radius:8px}
-.app-shell>main>nav .jump-control input#jump{width:42px;font-size:.84rem}
-.app-shell>main>nav .jump-control #go{width:30px}
-.app-shell>main>nav .jump-control #go .header-icon{width:14px;height:14px}
+.app-shell>main>header>nav{min-height:0;padding:4px 6px;gap:5px;border-radius:10px}
+.app-shell>main>header>nav .nav-navigation{gap:4px}
+.app-shell>main>header>nav .nav-actions{gap:4px}
+.app-shell>main>header>nav .icon-button{width:32px;height:32px;min-height:32px;padding:0;border-radius:8px}
+.app-shell>main>header>nav .icon-button .header-icon{width:15px;height:15px}
+.app-shell>main>header>nav .jump-control{height:32px;min-height:32px;border-radius:8px}
+.app-shell>main>header>nav .jump-control input#jump{width:42px;font-size:.84rem}
+.app-shell>main>header>nav .jump-control #go{width:30px}
+.app-shell>main>header>nav .jump-control #go .header-icon{width:14px;height:14px}
 @container toolbar (min-width:820px){
-  .app-shell>main>nav .nav-actions .icon-button{width:auto;padding:0 9px}
-  .app-shell>main>nav .nav-actions .icon-button::after{font-size:.72rem}
+  .app-shell>main>header>nav .nav-actions .icon-button{width:auto;padding:0 9px}
+  .app-shell>main>header>nav .nav-actions .icon-button::after{font-size:.72rem}
 }
 /* Luôn giữ 4 đáp án thành lưới 2 cột x 2 hàng */
 .app-shell>main>article :is(#options,.mock-options),
@@ -761,15 +761,15 @@ footer{padding:8px 2px}
   .map-fab{bottom:calc(52px + env(safe-area-inset-bottom));height:34px;padding:0 11px;font-size:.76rem}
 }
 @media(max-width:720px){
-  .app-shell>main>nav{grid-template-columns:minmax(0,1fr);gap:4px;padding:4px}
-  .app-shell>main>nav .nav-navigation{grid-template-columns:34px 34px minmax(0,1fr);gap:4px}
-  .app-shell>main>nav .nav-navigation :is(#prev,#next){height:32px;min-height:32px;border-radius:7px}
-  .app-shell>main>nav .jump-control{height:32px;min-height:32px;border-radius:7px}
-  .app-shell>main>nav .jump-control input#jump{font-size:.86rem}
-  .app-shell>main>nav .jump-control #go{width:32px}
-  .app-shell>main>nav .nav-actions{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
-  .app-shell>main>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){height:34px;min-height:34px;flex-direction:row;gap:0;border-radius:7px}
-  .app-shell>main>nav .nav-actions .icon-button::after{display:none}
+  .app-shell>main>header>nav{grid-template-columns:minmax(0,1fr);gap:4px;padding:4px}
+  .app-shell>main>header>nav .nav-navigation{grid-template-columns:34px 34px minmax(0,1fr);gap:4px}
+  .app-shell>main>header>nav .nav-navigation :is(#prev,#next){height:32px;min-height:32px;border-radius:7px}
+  .app-shell>main>header>nav .jump-control{height:32px;min-height:32px;border-radius:7px}
+  .app-shell>main>header>nav .jump-control input#jump{font-size:.86rem}
+  .app-shell>main>header>nav .jump-control #go{width:32px}
+  .app-shell>main>header>nav .nav-actions{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+  .app-shell>main>header>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){height:34px;min-height:34px;flex-direction:row;gap:0;border-radius:7px}
+  .app-shell>main>header>nav .nav-actions .icon-button::after{display:none}
   .app-shell>main>article :is(#options,.mock-options),
   :is(#options,.mock-options){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .app-shell>main>article .option,.option{min-height:46px;padding:7px 8px;font-size:.88rem;align-items:flex-start}
@@ -779,7 +779,7 @@ footer{padding:8px 2px}
 @media(max-width:380px){
   .app-shell{padding-inline:6px}
   .app-sidebar .sidebar-link{font-size:.54rem}
-  .app-shell>main>nav .icon-button .header-icon{width:14px;height:14px}
+  .app-shell>main>header>nav .icon-button .header-icon{width:14px;height:14px}
   .app-shell>main>article .option,.option{padding:6px;font-size:.82rem;gap:5px}
 }
 
@@ -828,7 +828,7 @@ footer{padding:8px 2px}
 .app-shell>main>article #feedback{line-height:1.55}
 .app-shell>main>header{gap:12px}
 .app-shell>main>header h1{letter-spacing:-.03em}
-.app-shell>main>nav{backdrop-filter:blur(12px)}
+.app-shell>main>header>nav{backdrop-filter:blur(12px)}
 .app-shell>main>:is(#common-settings,#progress-panel){border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-raised)}
 .app-shell>main>details>summary{font-weight:650}
 .app-shell button,.app-shell select{transition:background .15s,border-color .15s,box-shadow .15s}
@@ -860,3 +860,87 @@ footer{padding:8px 2px}
 .mock-timer.is-low{color:#b42318;border-color:#e5a09b;background:#fff1f0}
 [data-theme=dark] .mock-timer.is-low{color:#ffaaa3;background:#422b31;border-color:#92535a}
 @media(max-width:520px){.mock-setup{grid-template-columns:1fr}.mock-setup button{grid-column:auto}}
+
+/* ===== UI v4: thanh trên cùng hợp nhất, panel chính dùng hết bề ngang ===== */
+.app-shell{max-width:2400px}
+.app-shell>main{max-width:none;min-width:0}
+.app-shell>main>:is(details,article,footer,p,div,section){max-width:none;margin-left:0;margin-right:0}
+.app-shell>main>article{width:100%}
+.app-shell :is(#question,#options,.mock-options,#controls,#groq-answer){max-width:none}
+.app-shell :is(#options,.mock-options){margin-inline:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+
+.app-shell>main>header.topbar{order:1;position:sticky;top:-48px;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title theme" "nav nav";align-items:center;gap:8px 12px;min-height:0;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 97%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(20,40,70,.08)}
+[data-theme=dark] .app-shell>main>header.topbar{background:color-mix(in srgb,#1b293b 97%,transparent);border-color:#34455d;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.topbar .topbar-title{grid-area:title;display:flex;align-items:center;gap:10px;min-width:0;min-height:40px;padding-left:4px}
+.topbar h1{min-width:0;margin:0;overflow:hidden;font-size:clamp(1.02rem,.6rem + 1.1vw,1.3rem);line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.topbar #position{flex:none}
+.topbar #theme-toggle{grid-area:theme}
+.app-shell>main>header.topbar>nav{grid-area:nav;position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.app-shell>main>header.topbar>nav .nav-navigation{display:flex;align-items:center;gap:8px;min-width:0}
+.app-shell>main>header.topbar>nav .nav-actions{display:flex;align-items:center;gap:8px;margin:0 0 0 auto}
+
+/* Màn hình đủ rộng: tiêu đề, điều hướng câu, thao tác và đổi giao diện nằm trên một hàng duy nhất */
+@media(min-width:1550px),(min-width:1104px) and (max-width:1179px){
+  .app-shell>main>header.topbar{top:10px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"title nav theme";gap:8px 18px}
+}
+@media(max-width:720px){
+  .app-shell>main>header.topbar{position:static;padding:8px;box-shadow:none}
+  .app-shell>main>header.topbar>nav{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .app-shell>main>header.topbar>nav .nav-navigation{display:grid;grid-template-columns:48px 48px minmax(0,1fr);gap:8px;width:100%}
+  .app-shell>main>header.topbar>nav .nav-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;margin:0}
+}
+.question-map-grid{grid-auto-rows:auto;align-content:start}
+
+/* v4.1: ghi đè các lớp "reading width" cũ để panel chính dùng hết bề ngang */
+.app-shell>main>article #question{max-width:none;margin:clamp(8px,1.2vw,16px) 0 clamp(14px,1.8vw,22px)}
+.app-shell>main>article #options{max-width:none;margin-inline:0}
+.app-shell>main>article #controls{max-width:none;margin:18px 0 0}
+.app-shell>main>article :is(#options,.mock-options){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1700px){.app-shell>main>article :is(#options,.mock-options){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.app-shell>main>:is(#common-settings,#progress-panel){padding:0 12px}
+.app-shell>main>:is(#common-settings,#progress-panel)[open]{padding:0 12px 12px}
+.app-shell>main>:is(#common-settings,#progress-panel)>summary{min-height:40px}
+.app-shell>main>#learn-progress{margin:0}
+.question-map-grid button{aspect-ratio:auto;height:40px;min-height:0}
+@media(min-width:1180px){
+  /* Cột phải đã có thống kê, nên dòng chữ này chỉ giữ cho trình đọc màn hình */
+  .app-shell>main>#stats{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
+@media(max-width:899px){
+  .app-shell{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .app-shell .app-sidebar .sidebar-link{height:48px;min-height:48px;gap:2px;padding:4px 2px;font-size:.64rem}
+  .app-shell .app-sidebar .sidebar-link>span{font-size:1.1rem}
+  .app-shell .map-fab{bottom:calc(64px + env(safe-area-inset-bottom));height:40px;font-size:.84rem}
+}
+@media(max-width:720px){
+  .app-shell>main>header.topbar{gap:6px 8px}
+  .topbar .topbar-title{gap:8px;padding-left:2px}
+  .topbar h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.98rem;line-height:1.2;white-space:normal}
+  .topbar #position{padding:3px 8px;font-size:.74rem}
+  .app-shell>main>header.topbar>nav{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:0}
+  .app-shell>main>header.topbar>nav .nav-navigation{display:grid;grid-template-columns:42px 42px minmax(0,1fr);gap:6px}
+  .app-shell>main>header.topbar>nav .nav-navigation :is(#prev,#next){height:42px;min-height:42px;border-radius:10px}
+  .app-shell>main>header.topbar>nav .jump-control{height:42px;min-height:42px;border-radius:10px}
+  .app-shell>main>header.topbar>nav .jump-control #go{width:42px}
+  .app-shell>main>header.topbar>nav .nav-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0}
+  .app-shell>main>header.topbar>nav .nav-actions :is(#star,#show-vocab,#show-hints,#export-wrong,#groq-chat-open){flex-direction:column;gap:2px;height:46px;min-height:46px;border-radius:10px}
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button::after{content:attr(data-short);display:block;font-size:.62rem;font-weight:600}
+}
+@media(max-width:560px){
+  .app-shell>main>article :is(#options,.mock-options){grid-template-columns:minmax(0,1fr)}
+}
+
+/* v4.2: cột biểu tượng ở 900–1179px, tiêu đề điện thoại gọn một dòng */
+@media(min-width:900px) and (max-width:1179px){
+  .app-shell .app-sidebar{align-items:center}
+  .app-shell .app-sidebar :is(.sidebar-label,.brand>span:last-child,.sidebar-note>span:last-child){display:none}
+  .app-shell .app-sidebar .sidebar-link{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;font-size:0}
+  .app-shell .app-sidebar .sidebar-link>span{font-size:1.1rem}
+  .app-shell .app-sidebar .sidebar-note{justify-content:center}
+}
+@media(max-width:899px){
+  .app-shell .app-sidebar .sidebar-link{width:100%}
+}
+@media(max-width:720px){
+  .topbar h1{font-size:.92rem}
+}

@@ -24,9 +24,25 @@ try {
   <div class="sidebar-note"><span class="sidebar-note-dot"></span><span>Tiến độ được lưu trên thiết bị</span></div>
 </aside>
 <main>
-<header>
-  <h1>Luyện trắc nghiệm CCAR-P</h1>
-  <output id="position" aria-live="polite"></output>
+<header class="topbar">
+  <div class="topbar-title">
+    <h1>Luyện trắc nghiệm CCAR-P</h1>
+    <output id="position" aria-live="polite"></output>
+  </div>
+  <nav aria-label="Điều hướng">
+  <div class="nav-navigation" role="group" aria-label="Điều hướng câu">
+    <button class="icon-button" id="prev" type="button" aria-label="Câu trước" title="Câu trước"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg></button>
+    <button class="icon-button" id="next" type="button" aria-label="Câu tiếp theo" title="Câu tiếp theo"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/><path d="M4 12h11"/></svg></button>
+    <div class="jump-control"><label class="visually-hidden" for="jump">Số câu muốn đến</label><span aria-hidden="true">#</span><input id="jump" type="number" min="1" max="160" required aria-label="Số câu muốn đến">
+    <button class="icon-button" id="go" type="button" aria-label="Đến câu đã nhập" title="Đến câu"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg></button></div>
+  </div>
+  <div class="nav-actions" role="group" aria-label="Thao tác học">
+    <button class="icon-button" id="star" type="button" aria-label="Đánh dấu câu" title="Đánh dấu câu" aria-pressed="false"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></button>
+    <button class="icon-button" id="show-vocab" type="button" aria-label="Mở sổ từ vựng" title="Sổ từ vựng"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 6v14m4-13h8m-8 4h8"/></svg></button>
+    <button class="icon-button" id="show-hints" type="button" aria-label="Báo cáo câu sai và gợi ý" title="Báo cáo câu sai"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="m8 8 1.5 1.5L12 7m2 2h3m-9 5 1.5 1.5L12 12m2 2h3"/></svg></button>
+    <button class="icon-button" id="export-wrong" type="button" aria-label="Xuất câu sai cho NotebookLM" title="Xuất câu sai"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 16v4h14v-4"/></svg></button><button class="icon-button" id="groq-chat-open" type="button" aria-label="Mở Chat Groq" title="Chat Groq"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4.5A2.5 2.5 0 0 1 4 14V5.5Z"/><path d="M8 8h8M8 12h5"/></svg></button>
+  </div>
+</nav>
   <button type="button" id="theme-toggle" aria-label="Chuyển sang giao diện tối" title="Chuyển giao diện" aria-pressed="false">
     <svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true">
       <g class="theme-moon"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></g>
@@ -66,20 +82,7 @@ try {
   <button id="filter" type="button">Chỉ câu đã đánh dấu</button>
 </div>
 </details>
-<nav aria-label="Điều hướng">
-  <div class="nav-navigation" role="group" aria-label="Điều hướng câu">
-    <button class="icon-button" id="prev" type="button" aria-label="Câu trước" title="Câu trước"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg></button>
-    <button class="icon-button" id="next" type="button" aria-label="Câu tiếp theo" title="Câu tiếp theo"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/><path d="M4 12h11"/></svg></button>
-    <div class="jump-control"><label class="visually-hidden" for="jump">Số câu muốn đến</label><span aria-hidden="true">#</span><input id="jump" type="number" min="1" max="160" required aria-label="Số câu muốn đến">
-    <button class="icon-button" id="go" type="button" aria-label="Đến câu đã nhập" title="Đến câu"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg></button></div>
-  </div>
-  <div class="nav-actions" role="group" aria-label="Thao tác học">
-    <button class="icon-button" id="star" type="button" aria-label="Đánh dấu câu" title="Đánh dấu câu" aria-pressed="false"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></button>
-    <button class="icon-button" id="show-vocab" type="button" aria-label="Mở sổ từ vựng" title="Sổ từ vựng"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 6v14m4-13h8m-8 4h8"/></svg></button>
-    <button class="icon-button" id="show-hints" type="button" aria-label="Báo cáo câu sai và gợi ý" title="Báo cáo câu sai"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="m8 8 1.5 1.5L12 7m2 2h3m-9 5 1.5 1.5L12 12m2 2h3"/></svg></button>
-    <button class="icon-button" id="export-wrong" type="button" aria-label="Xuất câu sai cho NotebookLM" title="Xuất câu sai"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 16v4h14v-4"/></svg></button><button class="icon-button" id="groq-chat-open" type="button" aria-label="Mở Chat Groq" title="Chat Groq"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4.5A2.5 2.5 0 0 1 4 14V5.5Z"/><path d="M8 8h8M8 12h5"/></svg></button>
-  </div>
-</nav>
+
 <dialog id="vocab-dialog" aria-labelledby="vocab-title">
   <header class="vocab-drag-handle popup-header"><h2 id="vocab-title">Sổ từ vựng</h2><form method="dialog"><button class="popup-close" aria-label="Đóng sổ từ vựng" title="Đóng"><span aria-hidden="true">×</span></button></form></header>
   <p class="note">Bôi đen từ/cụm từ trong đề rồi bấm chuột phải ngay trên phần đã chọn để dịch và thêm ghi chú. Kéo thanh tiêu đề để di chuyển popup. Sổ từ vựng được lưu trên trình duyệt, sao lưu ra tệp và đồng bộ Gist cùng tiến độ.</p>
@@ -181,7 +184,6 @@ try {
 </div>
 
 <script type="module" src="./assets/js/main.js"></script>
-
 
 </body>
 </html>
