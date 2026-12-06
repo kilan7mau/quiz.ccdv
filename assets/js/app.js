@@ -271,14 +271,20 @@ get('finish').onclick = () => {
     const right = correctIndices(card);
     const actual = responses.get(card.number);
     const passed = actual?.length === right.length && actual.every(i => right.includes(i));
-    attempts.set(card.number, actual || []);
-    record(card.number, passed, !!actual?.length);
+    // Câu bỏ trống chỉ tính vào điểm bài kiểm tra; không ghi vào tiến độ nên trạng thái cũ
+    // (đã đúng/sai/đã ôn, lần trả lời trước) được giữ nguyên.
+    if (actual?.length) {
+      attempts.set(card.number, actual);
+      record(card.number, passed);
+    }
     return passed;
   }).length;
   submitted = true;
-  get('summary').textContent = 'Kết quả: ' + score + ' / ' + deck.length +
-    ' câu đúng · ' + (deck.length - responses.size) + ' câu bỏ trống. Dùng nút điều hướng để xem đáp án.';
+  const blank = deck.length - responses.size;
+  get('summary').textContent = 'Kết quả: ' + score + ' / ' + deck.length + ' câu đúng · ' + blank + ' câu bỏ trống' +
+    (blank ? ' (giữ nguyên trạng thái cũ trong tiến độ)' : '') + '. Dùng nút điều hướng để xem đáp án.';
   render();
+  syncAfterSubmit();
 };
 const catalogKey = 'ccarp-decks-v1';
 // Start the four-course catalog with every default visible on existing installations.
@@ -355,7 +361,8 @@ function selectSet(id) {
   jump.max = active.length;
   selector.value = id;
   document.querySelector('h1').textContent = 'Luyện trắc nghiệm ' + (set?.name || 'CCAR-P');
-  document.querySelector('footer').hidden = !!set;
+  const footer = document.querySelector('footer');
+  if (footer) footer.hidden = !!set;
   if (mode === 'cycle') {
     cycleQueue ??= active.filter(card=>card.number >= cycleFrom && card.number <= cycleTo).map(card=>card.number);
     showCycleCard();
@@ -643,7 +650,8 @@ function finishMock(reason = 'manual') {
     const card = active.find(c=>c.number===id), selected = choices[id] || [];
     const passed = QuizModules.mockExam.evaluateMockCard(card, selected).passed;
     if (!passed) missed.push(id);
-    attempts.set(id,selected); record(id,passed,selected.length>0);
+    // Câu bỏ trống vẫn nằm trong danh sách "sai và bỏ trống" của bài thi, nhưng không đổi tiến độ.
+    if (selected.length) { attempts.set(id,selected); record(id,passed); }
   }
   const result = {ids,choices,missed,date:new Date().toISOString(),durationMinutes:mockDraft.durationMinutes,
     elapsedSeconds:Math.max(0,Math.round((mockDraft.durationMinutes*60000-(mockDraft.endAt-Date.now()))/1000)),finishReason:reason};
@@ -725,11 +733,23 @@ const syncKeys = ['ccarp-sync-token','ccarp-sync-gist','ccarp-sync-meta'];
 const [tokenKey, gistKey, metaKey] = syncKeys;
 const syncFile = 'ccarp-progress.json';
 let syncRunning = null, syncAgain = false, idleSyncTimer = 0;
-function localData() {
+// Bản dịch câu hỏi chỉ là cache có thể tạo lại: không đồng bộ để Gist không phình to
+// và hai thiết bị không bị coi là "đều có thay đổi" chỉ vì mở các câu khác nhau.
+const unsyncedPrefixes = ['ccarp-question-translation-v1:'];
+function isSyncedKey(key) {
+  return key.startsWith('ccarp-') && !syncKeys.includes(key) && !unsyncedPrefixes.some(prefix => key.startsWith(prefix));
+}
+function syncableData(data) {
+  return Object.fromEntries(Object.entries(data).filter(([key]) => isSyncedKey(key)));
+}
+function localData(includeCache = false) {
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
   const data = {};
-  for (const key of keys.sort()) if (key.startsWith('ccarp-') && !syncKeys.includes(key)) data[key] = localStorage.getItem(key);
+  for (const key of keys.sort()) {
+    const wanted = includeCache ? key.startsWith('ccarp-') && !syncKeys.includes(key) : isSyncedKey(key);
+    if (wanted) data[key] = localStorage.getItem(key);
+  }
   return data;
 }
 function hashText(text) {
@@ -774,7 +794,7 @@ function syncConfig() {
   } catch { return {token:'', gist:'', meta:{}}; }
 }
 function setSyncMeta(hash, savedAt) {
-  localStorage.setItem(metaKey, JSON.stringify({hash, savedAt, syncedAt:new Date().toISOString()}));
+  localStorage.setItem(metaKey, JSON.stringify({hash, savedAt, syncedAt:new Date().toISOString(), v:2}));
 }
 function updateSyncUi(state = '') {
   const {token, gist, meta} = syncConfig();
@@ -834,20 +854,26 @@ function useRemote(remote, hash) {
 }
 async function runSync(force) {
   const config = syncConfig();
-  const local = localData(), localHash = dataHash(local);
   const remote = await readRemote(await github('/gists/' + config.gist));
+  // Đọc dữ liệu máy sau khi chờ mạng: câu vừa trả lời trong lúc chờ GitHub không được
+  // coi là "chưa đổi" rồi bị useRemote() ghi đè.
+  const local = localData(), localHash = dataHash(local);
   if (force === 'pull') {
     if (!remote) throw Error('Gist chưa có tiến độ để tải về.');
-    return useRemote(remote, dataHash(remote.data));
+    return useRemote(remote, dataHash(syncableData(remote.data)));
   }
   if (force === 'push' || !remote) return pushData(local, localHash);
-  const remoteHash = dataHash(remote.data);
+  const remoteHash = dataHash(syncableData(remote.data));
   if (remoteHash === localHash) {
     setSyncMeta(localHash, remote.savedAt);
     showSync('Tiến độ đã khớp với GitHub (kiểm tra lúc ' + formatTime(Date.now()) + ').');
     return;
   }
-  const localChanged = localHash !== config.meta.hash, remoteChanged = remoteHash !== config.meta.hash;
+  // meta.hash lưu bởi bản cũ (chưa có v) được tính cả cache dịch. So theo cách cũ để lần đồng bộ đầu
+  // sau khi nâng cấp không bị coi là "cả hai bên đều đổi" rồi hỏi ghi đè tiến độ.
+  const legacy = !!config.meta.hash && config.meta.v !== 2;
+  const localChanged = (legacy ? dataHash(localData(true)) : localHash) !== config.meta.hash;
+  const remoteChanged = (legacy ? dataHash(remote.data) : remoteHash) !== config.meta.hash;
   if (!localChanged) return useRemote(remote, remoteHash);
   if (!remoteChanged) return pushData(local, localHash);
   if (document.visibilityState !== 'visible') {
