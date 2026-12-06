@@ -183,6 +183,49 @@ try {
 <div id="sheet-scrim" class="sheet-scrim" hidden></div>
 </div>
 
+<script>
+// Báo lỗi khởi động ngay trên trang để không bao giờ chỉ thấy trang trống:
+// (1) mở trực tiếp bằng file:// → trình duyệt chặn ES module (main.js);
+// (2) mã của app báo lỗi trước khi hiện được câu hỏi đầu tiên.
+(function () {
+  function show(title, detail, help) {
+    var box = document.getElementById('startup-problem');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'startup-problem';
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:99999;max-width:780px;margin:0 auto;padding:14px 18px;border:2px solid #b84958;border-radius:10px;background:#fff1f2;color:#5b1220;font:15px/1.55 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)';
+      document.body.appendChild(box);
+    }
+    box.textContent = '';
+    var h = document.createElement('strong'); h.textContent = title; box.appendChild(h);
+    [detail, help].forEach(function (text) {
+      if (!text) return;
+      var p = document.createElement('p'); p.style.margin = '8px 0 0'; p.textContent = text; box.appendChild(p);
+    });
+  }
+  if (location.protocol === 'file:') {
+    show('Ứng dụng không chạy khi mở trực tiếp từ ổ đĩa (file://).',
+      'Trình duyệt chặn ES module ở chế độ này nên không có câu hỏi nào hiện ra.',
+      'Hãy mở qua máy chủ web: trong VS Code bấm "Go Live" (Live Server), hoặc chạy "python -m http.server 8000" trong thư mục dự án rồi mở http://localhost:8000. Lưu ý: tiến độ được lưu riêng cho từng địa chỉ trang (file://, localhost, 127.0.0.1, cổng khác nhau, github.io…); dùng đồng bộ GitHub Gist để chuyển tiến độ giữa các địa chỉ.');
+    return;
+  }
+  function started() {
+    var position = document.getElementById('position');
+    return !!(position && position.textContent);
+  }
+  function report(message, source) {
+    if (started() || !/\/assets\/js\//.test(source || '')) return;
+    show('Ứng dụng chưa khởi động được.', 'Lỗi: ' + message,
+      'Tiến độ đã lưu trong trình duyệt vẫn còn nguyên. Hãy chụp dòng lỗi này (hoặc mở F12 → Console) để được hỗ trợ.');
+  }
+  window.addEventListener('error', function (e) { report(e.message, e.filename); });
+  window.addEventListener('unhandledrejection', function (e) {
+    var reason = e.reason;
+    report(reason && reason.message ? reason.message : String(reason), (reason && reason.stack) || '/assets/js/');
+  });
+})();
+</script>
 <script type="module" src="./assets/js/main.js"></script>
 
 </body>
