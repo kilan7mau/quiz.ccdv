@@ -944,3 +944,57 @@ footer{padding:8px 2px}
 @media(max-width:720px){
   .topbar h1{font-size:.92rem}
 }
+
+/* Mobile toolbar refinement: larger touch targets and less crowded labels */
+@media(max-width:520px){
+  .app-shell>main>header.topbar{
+    position:sticky;top:0;z-index:40;
+    grid-template-columns:minmax(0,1fr) 36px;
+    gap:6px;padding:7px;
+    border-radius:0 0 12px 12px;
+    background:var(--surface-raised);
+    box-shadow:0 4px 14px rgba(20,40,70,.10);
+  }
+  [data-theme=dark] .app-shell>main>header.topbar{
+    background:#1b293b;box-shadow:0 4px 14px rgba(0,0,0,.28);
+  }
+  .topbar .topbar-title{gap:6px;min-height:36px}
+  .topbar h1{font-size:.9rem;line-height:1.15}
+  .topbar #position{padding:2px 6px;font-size:.68rem}
+  .topbar #theme-toggle{width:34px;height:34px;min-height:34px}
+  .app-shell>main>header.topbar>nav{gap:6px}
+  .app-shell>main>header.topbar>nav .nav-navigation{
+    grid-template-columns:38px 38px minmax(0,1fr);gap:5px
+  }
+  .app-shell>main>header.topbar>nav .nav-navigation :is(#prev,#next){
+    height:40px;min-height:40px
+  }
+  .app-shell>main>header.topbar>nav .jump-control{height:40px;min-height:40px}
+  .app-shell>main>header.topbar>nav .jump-control #go{width:38px;height:38px}
+  .app-shell>main>header.topbar>nav .nav-actions{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-auto-flow:row;grid-auto-columns:auto;gap:5px;width:100%
+  }
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button{
+    grid-column:span 2;display:flex;flex-direction:row;align-items:center;
+    justify-content:center;gap:5px;width:100%;height:40px;min-height:40px;
+    padding:4px 5px;border-radius:9px
+  }
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button:nth-child(4){grid-column:1 / span 3}
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button:nth-child(5){grid-column:4 / span 3}
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button .header-icon{width:16px;height:16px;flex:none}
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button::after{
+    content:attr(data-short);display:inline;font-size:.7rem;line-height:1.1;
+    font-weight:650;white-space:nowrap
+  }
+  .app-shell>main>article :is(#options,.mock-options){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .app-shell>main>article .option{min-width:0;min-height:48px;padding:7px;gap:5px;font-size:.84rem}
+  .app-shell>main>article .option-text{overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+  .topbar h1{font-size:.84rem}
+  .topbar #position{font-size:.63rem;padding:2px 5px}
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button{gap:3px;padding:3px}
+  .app-shell>main>header.topbar>nav .nav-actions .icon-button::after{font-size:.64rem}
+  .app-shell>main>article .option{font-size:.8rem}
+}
