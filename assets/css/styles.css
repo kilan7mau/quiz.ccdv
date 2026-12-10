@@ -1006,3 +1006,13 @@ footer{padding:8px 2px}
     gap:6px;
   }
 }
+
+/* Bản dịch tiếng Việt (đề + đáp án), nút "Dịch" khi bôi đen từ, lối thoát bộ lọc câu đã đánh dấu */
+#question .question-translation{margin-top:12px;padding:10px 12px;border-left:3px solid var(--accent,#3b6fd8);border-radius:8px;background:color-mix(in srgb,var(--accent,#3b6fd8) 7%,transparent);color:var(--muted);font-size:.95em}
+#question .question-translation p{margin:4px 0 0;white-space:pre-line}
+.translation-label{display:block;font-size:.78em;font-weight:700;letter-spacing:.02em;text-transform:uppercase;opacity:.8}
+.option-translation{display:block;margin-top:4px;color:var(--muted);font-size:.92em;font-style:italic;white-space:pre-line}
+.vocab-select-button{position:fixed;z-index:60;min-height:36px;padding:6px 14px;border:0;border-radius:999px;background:#254f9c;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(20,40,70,.3);cursor:pointer}
+.vocab-select-button[hidden]{display:none}
+[data-theme=dark] .vocab-select-button{background:#adccff;color:#102543}
+.empty-filter-exit{display:block;margin-top:12px}
