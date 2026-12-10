@@ -6,6 +6,7 @@
 .
 ├── index.html
 ├── README.md
+├── tools/translations.js       # Kiểm tra/xuất/ghép bản dịch dựng sẵn
 └── assets/
     ├── css/
     │   └── styles.css
@@ -35,7 +36,7 @@
 - `modules/mock-exam.js` phụ thuộc `quiz-engine.js`, chịu trách nhiệm chấm từng câu và tổng hợp kết quả thi thử.
 - `modules/vocabulary.js` kiểm tra cấu trúc dữ liệu và serialize sổ từ vựng.
 - `modules/sync.js` cung cấp hàm hash ổn định cho dữ liệu đồng bộ.
-- `translation.js` hiển thị bản dịch theo cài đặt (tắt / sau khi trả lời / luôn hiện). Bộ đề có sẵn dùng file JSON dựng sẵn (mỗi câu kèm mã băm `h` của đề + đáp án gốc; câu nào bị sửa thì mã băm lệch và câu đó tự dịch lại). Bộ đề tự nhập dịch qua Groq nếu có key, nếu không thì MyMemory; kết quả cache trong localStorage và không đồng bộ Gist.
+- `translation.js` hiển thị bản dịch theo cài đặt (tắt / sau khi trả lời / luôn hiện). Bộ đề có sẵn dùng file JSON dựng sẵn (mỗi câu kèm mã băm `h` của đề + đáp án gốc; câu nào bị sửa thì mã băm lệch, bản dịch cũ không được dùng và câu đó xử lý như bộ đề tự nhập). Bộ đề tự nhập chỉ gửi đi dịch khi người học bấm "Dịch câu này" (Groq nếu có key, nếu không thì MyMemory); kết quả cache trong localStorage (tối đa 300 câu), không đồng bộ Gist. Cập nhật bản dịch dựng sẵn sau khi sửa đề: xem `tools/README.md`.
 - `core.js`, `groq.js`, `translation.js`, `app.js`, `mobile-ui.js` và các file dữ liệu hiện vẫn là classic scripts trong giai đoạn chuyển tiếp. `window.QuizModules` là cầu nối tương thích tạm thời.
 
 ## Lộ trình tiếp theo

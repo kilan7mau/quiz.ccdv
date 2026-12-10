@@ -173,7 +173,9 @@ let cycleRemaining = new Map();
 let cycleFrom = 1, cycleTo = cards.length;
 const groupSize = 20;
 function advanceCycle(number, passed) {
-  cycleQueue.shift();
+  // Bỏ đúng câu vừa trả lời (hàng đợi có thể vừa được tab khác cập nhật nên câu này không chắc còn ở đầu).
+  const at = cycleQueue.indexOf(number);
+  if (at >= 0) cycleQueue.splice(at, 1);
   const remaining = passed ? (cycleRemaining.get(number) || 1) - 1 : 5;
   if (!remaining) {
     cycleRemaining.delete(number);

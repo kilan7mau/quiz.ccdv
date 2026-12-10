@@ -1016,3 +1016,5 @@ footer{padding:8px 2px}
 .vocab-select-button[hidden]{display:none}
 [data-theme=dark] .vocab-select-button{background:#adccff;color:#102543}
 .empty-filter-exit{display:block;margin-top:12px}
+#question .question-translation .translation-request{margin:2px 10px 2px 0}
+#question .question-translation .translation-note{font-size:.88em}
