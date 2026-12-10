@@ -18,6 +18,7 @@ const scripts = [
   './assets/js/data/explanations.js',
   './assets/js/core.js',
   './assets/js/groq.js',
+  './assets/js/translation.js',
   './assets/js/app.js',
   './assets/js/mobile-ui.js'
 ];

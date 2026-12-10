@@ -113,6 +113,9 @@ function instantGrading() {
 }
 let storageKey = 'ccarp-study-progress-v1';
 let reloading = false;
+// Bật trong lúc nạp tiến độ do tab khác vừa lưu: không ghi ngược lại để hai tab không ghi đè/đẩy qua lại.
+let suppressSave = false;
+let lastSavedProgress = null;
 let marked = new Set(), learned = new Set(), wrong = new Set(), studied = new Set();
 let attempts = new Map();
 let mistakeCounts = new Map();
@@ -163,7 +166,7 @@ function record(number, passed, answered = true) {
 let mode = 'practice', starredOnly = false, order = [...cards], deck = order;
 let index = 0;
 let responses = new Map(), submitted = false;
-let questionTranslationController = null, groqExplainController = null;
+let groqExplainController = null;
 const modes = ['practice','flashcards','test','review','cycle'];
 let cycleQueue = null;
 let cycleRemaining = new Map();
@@ -207,9 +210,9 @@ function showCycleCard() {
   render();
 }
 function save() {
-  if (reloading) return;
+  if (reloading || suppressSave) return;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({
+    localStorage.setItem(storageKey, lastSavedProgress = JSON.stringify({
       marked:[...marked], learned:[...learned], wrong:[...wrong], studied:[...studied], attempts:[...attempts], currentQuestion:deck[index]?.number,
       mistakeCounts:[...mistakeCounts],mockDraft,mockHistory,
       notes:[...notes], pendingHints:[...pendingHints], cycleQueue, cycleFrom, cycleTo, cycleRemaining:[...cycleRemaining], session:{mode, starredOnly, order:order.map(c=>c.number), current:deck[index]?.number,
@@ -289,7 +292,8 @@ function updateStats() {
   }
   get('card-status').textContent = current && !cycling ? 'Câu ' + current + ' · ' + (studied.has(current) ? 'Đã ôn' : 'Chưa ôn') +
     (mode !== 'test' || submitted ? learned.has(current) ? ' · Đúng' : wrong.has(current) ? ' · Sai' : '' : '') +
-    (marked.has(current) ? ' · Đã đánh dấu' : '') : '';
+    (marked.has(current) ? ' · Đã đánh dấu' : '') +
+    (starredOnly && mode !== 'test' && mode !== 'review' ? ' · Đang lọc: chỉ câu đã đánh dấu' : '') : '';
   get('stats').textContent = mode === 'cycle'
     ? 'Đã thuộc '+done+' / '+total+' câu'
     : mode === 'test'
@@ -301,53 +305,4 @@ function updateDeck() {
   deck = order.filter(card => mode === 'review' ? wrong.has(card.number) : !starredOnly || marked.has(card.number));
   index = Math.max(0, deck.findIndex(card => card.number === number));
   render();
-}
-async function translateQuestion(card) {
-  const text = card.question.filter(part => typeof part === 'string').join('\n').trim();
-  if (!text) return;
-  const target = document.createElement('p');
-  target.className = 'question-translation';
-  target.lang = 'vi';
-  const cacheKey = 'ccarp-question-translation-v1:' + hashText(text);
-  let cached;
-  try { cached = JSON.parse(localStorage.getItem(cacheKey) || 'null'); }
-  catch {
-    target.textContent = 'Không đọc được bản dịch đã lưu trên thiết bị.';
-    get('question').append(target);
-    return;
-  }
-  if (cached?.text === text && typeof cached.translation === 'string' && cached.translation.trim()) {
-    target.textContent = 'Dịch câu hỏi: ' + cached.translation;
-    get('question').append(target);
-    return;
-  }
-  target.textContent = 'Đang dịch câu hỏi…';
-  get('question').append(target);
-  const controller = new AbortController();
-  questionTranslationController = controller;
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    if (new TextEncoder().encode(text).length > 500)
-      throw Error('Câu hỏi vượt giới hạn 500 byte để dịch tự động.');
-    const response = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en%7Cvi', {
-      signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'
-    });
-    if (!response.ok) throw Error('Dịch vụ trả lỗi HTTP ' + response.status + '.');
-    const result = await response.json();
-    if (Number(result.responseStatus) !== 200 || result.quotaFinished)
-      throw Error(result.quotaFinished ? 'Đã hết hạn mức dịch miễn phí hôm nay.' : 'Dịch vụ không dịch được.');
-    const translated = result.responseData?.translatedText;
-    if (typeof translated !== 'string' || !translated.trim()) throw Error('Dịch vụ trả về bản dịch trống.');
-    if (questionTranslationController === controller) {
-      target.textContent = 'Dịch câu hỏi: ' + translated;
-      try { localStorage.setItem(cacheKey, JSON.stringify({text, translation:translated})); }
-      catch { target.textContent += ' (Không lưu được; lần sau sẽ cần dịch lại.)'; }
-    }
-  } catch (error) {
-    if (questionTranslationController === controller)
-      target.textContent = (controller.signal.aborted ? 'Dịch câu hỏi quá thời gian chờ.' : 'Chưa dịch được câu hỏi: ' + error.message);
-  } finally {
-    clearTimeout(timeout);
-    if (questionTranslationController === controller) questionTranslationController = null;
-  }
 }
