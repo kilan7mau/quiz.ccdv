@@ -352,14 +352,7 @@ function selectSet(id) {
   const byNumber = new Map(active.map(card => [card.number,card]));
   const sequence = new Set([...(session.order || []), ...byNumber.keys()]);
   order = [...sequence].map(n=>byNumber.get(n)).filter(Boolean);
-  cycleFrom = Number.isInteger(progress.cycleFrom) && byNumber.has(progress.cycleFrom) ? progress.cycleFrom : 1;
-  cycleTo = Number.isInteger(progress.cycleTo) && byNumber.has(progress.cycleTo) && progress.cycleTo >= cycleFrom ? progress.cycleTo : active.length;
-  fromInput.max = toInput.max = active.length;
-  fromInput.value = cycleFrom; toInput.value = cycleTo; toInput.setCustomValidity('');
-  cycleQueue = Array.isArray(progress.cycleQueue) ? [...new Set(progress.cycleQueue.filter(n=>byNumber.has(n) && n >= cycleFrom && n <= cycleTo))] : null;
-  const pendingCycle = new Set(cycleQueue);
-  const savedRemaining = Array.isArray(progress.cycleRemaining) ? progress.cycleRemaining : [...wrong].map(n=>[n,5]);
-  cycleRemaining = new Map(savedRemaining.filter(entry=>Array.isArray(entry) && pendingCycle.has(entry[0]) && Number.isInteger(entry[1]) && entry[1]>=1 && entry[1]<=5));
+  loadCycleState(progress, byNumber);
   mode = modes.includes(session.mode) ? session.mode : 'practice';
   // Tiến độ cũ (hoặc từ máy khác qua Gist) có thể lưu bộ lọc sao đang bật mà không còn câu nào được đánh dấu.
   starredOnly = !!session.starredOnly && active.some(card => marked.has(card.number));
@@ -383,6 +376,17 @@ function selectSet(id) {
   render();
 }
 selector.onchange = () => selectSet(selector.value);
+// Học tuần hoàn: khoảng câu, hàng đợi và số lần cần đúng thêm của từng câu (dùng khi mở bộ đề và khi tab khác vừa lưu).
+function loadCycleState(progress, byNumber = new Map(active.map(card => [card.number,card]))) {
+  cycleFrom = Number.isInteger(progress.cycleFrom) && byNumber.has(progress.cycleFrom) ? progress.cycleFrom : 1;
+  cycleTo = Number.isInteger(progress.cycleTo) && byNumber.has(progress.cycleTo) && progress.cycleTo >= cycleFrom ? progress.cycleTo : active.length;
+  fromInput.max = toInput.max = active.length;
+  fromInput.value = cycleFrom; toInput.value = cycleTo; toInput.setCustomValidity('');
+  cycleQueue = Array.isArray(progress.cycleQueue) ? [...new Set(progress.cycleQueue.filter(n=>byNumber.has(n) && n >= cycleFrom && n <= cycleTo))] : null;
+  const pendingCycle = new Set(cycleQueue);
+  const savedRemaining = Array.isArray(progress.cycleRemaining) ? progress.cycleRemaining : [...wrong].map(n=>[n,5]);
+  cycleRemaining = new Map(savedRemaining.filter(entry=>Array.isArray(entry) && pendingCycle.has(entry[0]) && Number.isInteger(entry[1]) && entry[1]>=1 && entry[1]<=5));
+}
 // Nhiều tab: khi tab khác lưu tiến độ của bộ đề đang mở, nạp lại dữ liệu học (đúng/sai, sao, gợi ý, thi thử)
 // nhưng giữ chế độ học và câu đang xem của tab này. Lần lưu sau của tab này vì vậy không ghi đè dữ liệu mới hơn.
 function applyProgressFromOtherTab() {
@@ -402,16 +406,24 @@ function applyProgressFromOtherTab() {
     mockDraft = progress.mockDraft || null;
     get('mock-start').textContent = mockDraft ? 'Tiếp tục thi thử' : 'Thi thử';
   }
+  loadCycleState(progress);
   if (starredOnly && !active.some(card => marked.has(card.number))) starredOnly = false;
   const current = deck[index]?.number;
-  if (mode !== 'cycle')
-    deck = order.filter(card => mode === 'review' ? wrong.has(card.number) : !starredOnly || marked.has(card.number));
-  const position = deck.findIndex(card => card.number === current);
-  index = Math.max(0, position);
+  const visible = document.visibilityState === 'visible';
   suppressSave = true;
   try {
+    if (mode === 'cycle') {
+      // Giữ câu đang hiện nếu đã trả lời (đang xem phản hồi) hoặc vẫn còn trong hàng đợi chung; nếu không thì sang câu đầu hàng đợi.
+      const keep = visible && current !== undefined && (cardIsAnswered() || cycleQueue?.[0] === current);
+      if (keep) { updateStats(); updateQuestionMap(); }
+      else { cycleQueue ??= active.filter(card=>card.number >= cycleFrom && card.number <= cycleTo).map(card=>card.number); showCycleCard(); }
+      return;
+    }
+    deck = order.filter(card => mode === 'review' ? wrong.has(card.number) : !starredOnly || marked.has(card.number));
+    const position = deck.findIndex(card => card.number === current);
+    index = Math.max(0, position);
     // Câu hiện tại vẫn còn và tab đang hiển thị: chỉ cập nhật số liệu, không vẽ lại câu để không mất lựa chọn dở dang.
-    if (position >= 0 && document.visibilityState === 'visible') { updateStats(); updateQuestionMap(); }
+    if (position >= 0 && visible) { updateStats(); updateQuestionMap(); }
     else render();
   } finally { suppressSave = false; }
 }
